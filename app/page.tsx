@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import Image from "next/image"
-import { BannerImage } from "@/components/banner-image"
+import { HomeHero } from "@/components/home-hero"
 import { FactStrip } from "@/components/fact-card"
 import {
   Wrench,
@@ -12,7 +12,6 @@ import {
   Disc,
   ArrowRight,
   BookOpen,
-  Target,
   Gauge,
   Layers,
   Flame,
@@ -28,161 +27,101 @@ export const metadata: Metadata = {
 const categories = [
   {
     title: "Fraisage Conventionnel",
-    description: "Techniques classiques pour le fraisage traditionnel. Maîtrisez les fraiseuses manuelles.",
+    description: "Prise en main de la fraiseuse, réglages et opérations courantes.",
     href: "/fraisage/conventionnel",
     icon: Wrench,
     color: "from-primary/20 to-primary/5",
   },
   {
     title: "Fraisage CNC",
-    description: "Technologies avancées d'usinage numérique. Programmation et parcours d'outils.",
+    description: "Programmation, choix des outils et parcours d’usinage.",
     href: "/fraisage/cnc",
     icon: Settings,
     color: "from-accent/20 to-accent/5",
   },
   {
     title: "Tournage Conventionnel",
-    description: "Bases et techniques du tournage manuel. Du dressage au filetage.",
+    description: "Les opérations au tour, du dressage au filetage.",
     href: "/tournage/conventionnel",
     icon: Wrench,
     color: "from-primary/20 to-primary/5",
   },
   {
     title: "Tournage CNC",
-    description: "Tournage numérique haute précision. Programmation ISO et FAO.",
+    description: "Les bases du tournage numérique, de la programmation à la pièce.",
     href: "/tournage/cnc",
     icon: Settings,
     color: "from-accent/20 to-accent/5",
   },
   {
     title: "Rectification",
-    description: "Techniques de rectification plane et cylindrique. Finitions de haute précision.",
+    description: "Meules, rectification plane et cylindrique, état de surface.",
     href: "/rectification",
     icon: Disc,
     color: "from-primary/20 to-primary/5",
   },
   {
     title: "CAO/FAO",
-    description: "Conception et Fabrication Assistées par Ordinateur. Du dessin 3D à l'usinage.",
+    description: "Du dessin de la pièce à la préparation de son usinage.",
     href: "/cao-fao",
     icon: Layers,
     color: "from-accent/20 to-accent/5",
   },
   {
     title: "Résistance des Matériaux",
-    description: "RDM : contraintes, déformations, flexion, torsion. Du simple au complexe.",
+    description: "Comprendre les contraintes, la flexion et la torsion.",
     href: "/rdm",
     icon: Gauge,
     color: "from-primary/20 to-primary/5",
   },
   {
     title: "Soudure",
-    description: "Techniques de soudage : MIG, MAG, TIG, MMA. Positions, défauts et contrôles.",
+    description: "Procédés MIG, MAG, TIG et MMA : gestes, défauts et contrôles.",
     href: "/soudure",
     icon: Flame,
     color: "from-accent/20 to-accent/5",
   },
   {
     title: "Matériaux & Traitements",
-    description: "Aciers, alliages, traitements thermiques : trempe, revenu, cémentation.",
+    description: "Aciers et alliages, trempe, revenu et cémentation.",
     href: "/materiaux",
     icon: Thermometer,
     color: "from-primary/20 to-primary/5",
   },
   {
     title: "Sécurité en Atelier",
-    description: "Équipements de protection, règles de sécurité et premiers secours.",
+    description: "Protections, bonnes pratiques et premiers secours.",
     href: "/securite",
     icon: ShieldAlert,
     color: "from-destructive/20 to-destructive/5",
   },
 ]
 
-const stats = [
-  { value: "7+", label: "Modules complets", icon: BookOpen },
-  { value: "50+", label: "Techniques détaillées", icon: Target },
-  { value: "3", label: "Calculateurs", icon: Gauge },
-]
-
 export default function HomePage() {
   return (
     <>
-      {/* Hero */}
-      <section className="home-hero bg-paper px-5 pb-28 pt-20 text-ink sm:px-8 md:pb-40 md:pt-32">
-        <div className="mx-auto flex max-w-6xl flex-col items-center text-center">
-          <p className="mb-8 text-xs font-bold uppercase tracking-[0.2em]">L’encyclopédie de l’usinage</p>
-          <h1 className="max-w-5xl text-balance text-5xl font-bold leading-[1.02] tracking-tight sm:text-6xl lg:text-8xl">
-            Le savoir-faire se transmet <span className="bg-highlight px-1 text-ink">à l’atelier.</span>
-          </h1>
-          <p className="mt-7 max-w-xl text-pretty text-base leading-relaxed text-ink/70 sm:text-lg">
-            Fraisage, tournage, rectification : les connaissances et les outils pour apprendre, comprendre et pratiquer.
-          </p>
-          <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
-            <Link href="/demarrage" className="inline-flex min-h-12 items-center gap-3 bg-ink px-6 py-3 text-sm font-bold uppercase text-paper transition-colors hover:bg-highlight hover:text-ink">
-              Commencer <ArrowRight className="h-4 w-4" />
-            </Link>
-            <Link href="/calculateur" className="inline-flex min-h-12 items-center gap-3 border border-ink px-6 py-3 text-sm font-bold uppercase text-ink transition-colors hover:bg-highlight">
-              Calculateur <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* Cinematic banner */}
-      <BannerImage
-        src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/mesure1-NTzOlWysMlPU9zAL42mKYDBHo9LSGJ.jpg"
-        alt="Plans techniques avec pièces usinées, roulements et pied à coulisse"
-        overlay="gradient"
-        height="md"
-        priority
-      >
-        <div className="mx-auto max-w-7xl">
-          <span className="mb-2 inline-block rounded-full border border-accent/30 bg-accent/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-accent backdrop-blur-sm">
-            Précision au micron
-          </span>
-          <h2 className="max-w-xl text-balance text-2xl font-bold text-foreground md:text-4xl">
-            Où chaque centième de millimètre compte
-          </h2>
-        </div>
-      </BannerImage>
-
-      {/* Stats */}
-      <section className="border-b border-border px-5 py-10 lg:px-8">
-        <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-8">
-          {stats.map((stat) => (
-            <div key={stat.label} className="flex items-baseline gap-3">
-              <span className="text-3xl font-bold text-primary">{stat.value}</span>
-              <span className="text-sm font-medium uppercase tracking-wide text-muted-foreground">{stat.label}</span>
-            </div>
-          ))}
-        </div>
-      </section>
+      <HomeHero />
 
       {/* Categories grid */}
-      <section className="px-4 py-20 lg:px-8">
+      <section className="border-t border-border bg-card px-5 py-16 text-card-foreground md:py-24 lg:px-8">
         <div className="mx-auto max-w-6xl">
-          <div className="mb-12 flex flex-col justify-between gap-4 md:flex-row md:items-end">
+          <div className="mb-10 flex flex-col justify-between gap-4 md:mb-14 md:flex-row md:items-end">
             <div>
-              <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-primary">Le manuel</p>
-              <h2 className="text-balance text-4xl font-bold tracking-tight text-foreground md:text-6xl">
-                Les métiers de <span className="bg-highlight px-1 text-ink">l’atelier.</span>
-              </h2>
+              <p className="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground">À consulter</p>
+              <h2 className="text-balance text-4xl font-bold tracking-tight md:text-5xl">Dans le manuel</h2>
             </div>
             <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
-              Explorez chaque domaine de l’usinage avec des guides détaillés et des ressources professionnelles.
+              Choisissez un sujet et retrouvez les bases, les méthodes et les points à retenir.
             </p>
           </div>
-          <div className="grid gap-px border border-border bg-border sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-x-12 md:grid-cols-2">
             {categories.map((cat) => (
-              <Link key={cat.href} href={cat.href} className="group flex min-h-48 flex-col justify-between gap-6 bg-background p-6 transition-colors hover:bg-secondary">
-                <div className="flex items-start justify-between gap-4">
-                  <cat.icon className="h-6 w-6 text-primary" />
-                  <ArrowRight className="h-5 w-5 text-muted-foreground transition-transform group-hover:translate-x-1 group-hover:text-primary" />
-                </div>
+              <Link key={cat.href} href={cat.href} className="group flex items-center justify-between gap-5 border-t border-border py-5 text-card-foreground">
                 <div>
-                  <h3 className="text-xl font-bold text-foreground">{cat.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{cat.description}</p>
+                  <h3 className="text-lg font-bold transition-colors group-hover:underline group-hover:decoration-highlight group-hover:decoration-4 group-hover:underline-offset-4">{cat.title}</h3>
+                  <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{cat.description}</p>
                 </div>
+                <ArrowRight className="h-5 w-5 shrink-0 transition-transform group-hover:translate-x-1" aria-hidden="true" />
               </Link>
             ))}
           </div>
