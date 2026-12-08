@@ -219,7 +219,7 @@ export function TableOfContents({ items, className }: TableOfContentsProps) {
                       key={item.id}
                       onClick={() => scrollTo(item.id)}
                       className={cn(
-                        "flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left transition-colors",
+                        "flex w-full items-center gap-2 rounded-inset-2 px-3 py-2.5 text-left transition-colors",
                         isActive
                           ? "bg-primary/10 text-primary"
                           : "text-foreground hover:bg-zinc-800"

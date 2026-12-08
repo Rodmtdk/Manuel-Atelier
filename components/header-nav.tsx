@@ -450,7 +450,7 @@ function DropdownItem({ item, pathname, parentOpen }: { item: NavItem; pathname:
         onMouseLeave={handleSubLeave}
       >
         <button
-          className={`group flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-fast ${
+          className={`group flex w-full items-center gap-3 rounded-inset-2 px-3 py-2.5 text-sm transition-fast ${
             item.children.some((c) => pathname === c.href)
               ? "bg-primary/10 text-primary"
               : "text-foreground hover:bg-zinc-800"
@@ -472,7 +472,7 @@ function DropdownItem({ item, pathname, parentOpen }: { item: NavItem; pathname:
             <Link
               key={child.href}
               href={child.href}
-              className={`block rounded-lg px-3 py-2.5 text-sm transition-fast ${
+              className={`block rounded-inset-2 px-3 py-2.5 text-sm transition-fast ${
                 pathname === child.href
                   ? "bg-primary/10 text-primary"
                   : "text-foreground hover:bg-zinc-800 hover:translate-x-0.5"
@@ -490,7 +490,7 @@ function DropdownItem({ item, pathname, parentOpen }: { item: NavItem; pathname:
   return (
     <Link
       href={item.href!}
-      className={`group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-fast ${
+      className={`group flex items-center gap-3 rounded-inset-2 px-3 py-2.5 text-sm transition-fast ${
         pathname === item.href 
           ? "bg-primary/10 text-primary" 
           : "text-foreground hover:bg-zinc-800 hover:translate-x-0.5"

@@ -237,7 +237,7 @@ export default function HomePage() {
                   sizes="(max-width: 1024px) 100vw, 40vw"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-background/70 via-transparent to-transparent" />
-                <span className="absolute bottom-3 left-3 rounded-lg bg-background/70 px-3 py-1.5 text-xs font-semibold text-foreground backdrop-blur-sm">
+                <span className="absolute bottom-3 left-3 rounded-inset-image-large bg-background/70 px-3 py-1.5 text-xs font-semibold text-foreground backdrop-blur-sm">
                   Rectification spiroconique
                 </span>
               </div>
@@ -304,7 +304,7 @@ export default function HomePage() {
                   sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-background/80 via-transparent to-transparent" />
-                <span className="absolute bottom-3 left-3 rounded-lg bg-background/70 px-3 py-1.5 text-xs font-semibold text-foreground backdrop-blur-sm">
+                <span className="absolute bottom-3 left-3 rounded-inset-image bg-background/70 px-3 py-1.5 text-xs font-semibold text-foreground backdrop-blur-sm">
                   {img.label}
                 </span>
               </div>

@@ -26,7 +26,7 @@ export function CalculatorTabs() {
           <button
             key={tab.id}
             onClick={() => setActiveTab(tab.id)}
-            className={`flex flex-1 items-center justify-center gap-2 rounded-lg px-4 py-3 text-sm font-medium transition-all ${
+            className={`flex min-w-0 flex-1 items-center justify-center gap-1 rounded-inset-tabs px-1 py-3 text-xs font-medium transition-all sm:gap-2 sm:px-4 sm:text-sm ${
               activeTab === tab.id
                 ? "bg-primary text-primary-foreground shadow-lg shadow-primary/20"
                 : "text-muted-foreground hover:bg-secondary hover:text-foreground"

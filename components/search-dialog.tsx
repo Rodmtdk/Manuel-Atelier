@@ -194,7 +194,7 @@ export function SearchDialog() {
                     <li key={i}>
                       <button
                         onClick={() => handleSelect(entry.href)}
-                        className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left transition-all hover:bg-secondary"
+                        className="flex w-full items-center gap-3 rounded-inset-dialog px-3 py-2.5 text-left transition-all hover:bg-secondary"
                         role="option"
                         aria-selected={false}
                       >
