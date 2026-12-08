@@ -32,6 +32,7 @@
   --radius-inset-2: calc(var(--radius-xl) - 0.5rem - 1px);
   --radius-inset-tabs: calc(var(--radius-xl) - 0.375rem - 1px);
   --radius-inset-dialog: calc(var(--radius-2xl) - 0.5rem - 1px);
+  --radius-inset-card: calc(var(--radius-2xl) - 1rem - 1px);
   --radius-inset-image: calc(var(--radius-xl) - 0.75rem - 1px);
   --radius-inset-image-large: calc(var(--radius-2xl) - 0.75rem - 1px);
 

@@ -251,6 +251,7 @@ export function HeaderNav() {
           <div className="flex items-center gap-2">
             <button
               onClick={() => setSearchOpen(true)}
+              aria-label="Rechercher"
               className="flex h-10 items-center gap-2 rounded-full border border-border bg-muted/50 px-3 text-sm text-muted-foreground transition-smooth hover:border-primary/30 hover:bg-muted hover:text-foreground"
             >
               <Search className="h-4 w-4" />
@@ -272,7 +273,8 @@ export function HeaderNav() {
       </header>
 
       {/* Menu mobile */}
-      <div 
+      <div
+        inert={!mobileMenuOpen}
         className={`fixed inset-0 z-dropdown bg-background pt-16 lg:hidden transition-all duration-300 ${
           mobileMenuOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
         }`}
@@ -313,7 +315,7 @@ export function HeaderNav() {
           onClick={() => setSearchOpen(false)}
         >
           <div
-            className="w-full max-w-lg mx-4 overflow-hidden rounded-xl border border-border bg-zinc-900/95 shadow-2xl backdrop-blur-xl animate-scale-in"
+            className="w-full max-w-lg mx-4 overflow-hidden rounded-2xl border border-border bg-popover text-popover-foreground shadow-2xl backdrop-blur-xl animate-scale-in"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center gap-3 border-b border-border p-4">
@@ -321,6 +323,7 @@ export function HeaderNav() {
               <input
                 ref={searchInputRef}
                 type="text"
+                aria-label="Rechercher une page"
                 placeholder="Rechercher une page..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
@@ -328,6 +331,7 @@ export function HeaderNav() {
               />
               <button
                 onClick={() => setSearchOpen(false)}
+                aria-label="Fermer la recherche"
                 className="rounded-md p-1 text-muted-foreground transition-fast hover:bg-muted hover:text-foreground"
               >
                 <X className="h-5 w-5" />
@@ -349,7 +353,7 @@ export function HeaderNav() {
                     <button
                       key={result.href}
                       onClick={() => handleSearchSelect(result.href)}
-                      className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-foreground transition-fast hover:bg-zinc-800"
+                      className="flex w-full items-center gap-3 rounded-inset-dialog px-3 py-2.5 text-left text-foreground transition-fast hover:bg-secondary"
                       style={{ animationDelay: `${index * 30}ms` }}
                     >
                       <ChevronRight className="h-4 w-4 text-muted-foreground" />
