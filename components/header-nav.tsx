@@ -223,14 +223,12 @@ export function HeaderNav() {
   return (
     <>
       {/* Header fixe */}
-      <header className="fixed top-0 left-0 right-0 z-header h-16 border-b border-border/50 bg-background/80 backdrop-blur-xl">
-        <div className="mx-auto flex h-full max-w-7xl items-center justify-between px-4">
+      <header className="fixed top-0 left-0 right-0 z-header h-16 border-b border-ink/10 bg-paper text-ink">
+        <div className="mx-auto flex h-full max-w-7xl items-center justify-between gap-4 px-4 lg:px-8">
           {/* Logo */}
-          <Link href="/" className="group flex items-center gap-2">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary transition-smooth group-hover:scale-105 group-hover:shadow-lg group-hover:shadow-primary/20">
-              <Wrench className="h-5 w-5 text-primary-foreground" />
-            </div>
-            <span className="hidden font-bold text-foreground sm:inline">Manuel d&apos;Atelier</span>
+          <Link href="/" className="flex flex-col leading-none text-ink" aria-label="Manuel d’Atelier, accueil">
+            <span className="text-lg font-bold uppercase tracking-tighter sm:text-xl">Manuel d&apos;Atelier</span>
+            <span className="text-[10px] font-bold uppercase tracking-wide">Usinage &amp; savoir-faire</span>
           </Link>
 
           {/* Navigation desktop */}
@@ -251,18 +249,19 @@ export function HeaderNav() {
           <div className="flex items-center gap-2">
             <button
               onClick={() => setSearchOpen(true)}
-              className="flex h-10 items-center gap-2 rounded-full border border-border bg-muted/50 px-3 text-sm text-muted-foreground transition-smooth hover:border-primary/30 hover:bg-muted hover:text-foreground"
+              aria-label="Rechercher"
+              className="flex h-10 items-center gap-2 border border-ink/20 px-3 text-sm text-ink transition-colors hover:bg-highlight"
             >
               <Search className="h-4 w-4" />
               <span className="hidden sm:inline">Rechercher...</span>
-              <kbd className="hidden rounded bg-background px-1.5 py-0.5 text-xs font-mono text-muted-foreground md:inline">
+              <kbd className="hidden bg-ink/10 px-1.5 py-0.5 text-xs font-mono text-ink md:inline">
                 Ctrl+K
               </kbd>
             </button>
 
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="flex h-10 w-10 items-center justify-center rounded-full text-muted-foreground transition-smooth hover:bg-muted hover:text-foreground lg:hidden"
+              className="flex h-10 w-10 items-center justify-center text-ink transition-colors hover:bg-highlight lg:hidden"
               aria-label="Menu"
             >
               {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -272,8 +271,9 @@ export function HeaderNav() {
       </header>
 
       {/* Menu mobile */}
-      <div 
-        className={`fixed inset-0 z-dropdown bg-background pt-16 lg:hidden transition-all duration-300 ${
+      <div
+        inert={!mobileMenuOpen}
+        className={`fixed inset-x-0 bottom-0 top-16 z-dropdown bg-background lg:hidden transition-all duration-300 ${
           mobileMenuOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
         }`}
       >
@@ -313,7 +313,7 @@ export function HeaderNav() {
           onClick={() => setSearchOpen(false)}
         >
           <div
-            className="w-full max-w-lg mx-4 overflow-hidden rounded-xl border border-border bg-zinc-900/95 shadow-2xl backdrop-blur-xl animate-scale-in"
+            className="w-full max-w-lg mx-4 overflow-hidden rounded-2xl border border-border bg-popover text-popover-foreground shadow-2xl backdrop-blur-xl animate-scale-in"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center gap-3 border-b border-border p-4">
@@ -321,6 +321,7 @@ export function HeaderNav() {
               <input
                 ref={searchInputRef}
                 type="text"
+                aria-label="Rechercher une page"
                 placeholder="Rechercher une page..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
@@ -328,6 +329,7 @@ export function HeaderNav() {
               />
               <button
                 onClick={() => setSearchOpen(false)}
+                aria-label="Fermer la recherche"
                 className="rounded-md p-1 text-muted-foreground transition-fast hover:bg-muted hover:text-foreground"
               >
                 <X className="h-5 w-5" />
@@ -349,7 +351,7 @@ export function HeaderNav() {
                     <button
                       key={result.href}
                       onClick={() => handleSearchSelect(result.href)}
-                      className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-foreground transition-fast hover:bg-zinc-800"
+                      className="flex w-full items-center gap-3 rounded-inset-dialog px-3 py-2.5 text-left text-foreground transition-fast hover:bg-secondary"
                       style={{ animationDelay: `${index * 30}ms` }}
                     >
                       <ChevronRight className="h-4 w-4 text-muted-foreground" />
@@ -392,10 +394,10 @@ function DropdownMenu({
       onMouseLeave={onLeave}
     >
       <button
-        className={`flex h-9 items-center gap-1 rounded-lg px-3 text-sm font-medium transition-smooth ${
+        className={`flex h-9 items-center gap-1 px-3 text-sm font-semibold uppercase transition-colors ${
           isActive
-            ? "bg-primary/10 text-primary"
-            : "text-muted-foreground hover:bg-muted hover:text-foreground"
+            ? "bg-primary text-primary-foreground"
+            : "text-ink hover:bg-highlight"
         }`}
       >
         {category.title}
@@ -403,7 +405,7 @@ function DropdownMenu({
       </button>
 
       <div 
-        className={`absolute left-0 top-full z-dropdown mt-2 min-w-[220px] rounded-xl border border-border bg-zinc-900/95 p-2 shadow-2xl backdrop-blur-xl transition-all duration-200 origin-top ${
+        className={`absolute left-0 top-full z-dropdown mt-2 min-w-[220px] rounded-xl border border-border bg-popover/95 p-2 shadow-2xl backdrop-blur-xl transition-all duration-200 origin-top ${
           isOpen 
             ? "opacity-100 scale-100 translate-y-0 pointer-events-auto" 
             : "opacity-0 scale-95 -translate-y-2 pointer-events-none"
@@ -450,10 +452,10 @@ function DropdownItem({ item, pathname, parentOpen }: { item: NavItem; pathname:
         onMouseLeave={handleSubLeave}
       >
         <button
-          className={`group flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-fast ${
+          className={`group flex w-full items-center gap-3 rounded-inset-2 px-3 py-2.5 text-sm transition-fast ${
             item.children.some((c) => pathname === c.href)
               ? "bg-primary/10 text-primary"
-              : "text-foreground hover:bg-zinc-800"
+              : "text-foreground hover:bg-secondary"
           }`}
         >
           <Icon className="h-4 w-4 transition-transform duration-150 group-hover:scale-110" />
@@ -462,7 +464,7 @@ function DropdownItem({ item, pathname, parentOpen }: { item: NavItem; pathname:
         </button>
 
         <div 
-          className={`absolute left-full top-0 z-dropdown ml-2 min-w-[180px] rounded-xl border border-border bg-zinc-900/95 p-2 shadow-2xl backdrop-blur-xl transition-all duration-150 origin-left ${
+          className={`absolute left-full top-0 z-dropdown ml-2 min-w-[180px] rounded-xl border border-border bg-popover/95 p-2 shadow-2xl backdrop-blur-xl transition-all duration-150 origin-left ${
             subOpen 
               ? "opacity-100 scale-100 translate-x-0 pointer-events-auto" 
               : "opacity-0 scale-95 -translate-x-1 pointer-events-none"
@@ -472,10 +474,10 @@ function DropdownItem({ item, pathname, parentOpen }: { item: NavItem; pathname:
             <Link
               key={child.href}
               href={child.href}
-              className={`block rounded-lg px-3 py-2.5 text-sm transition-fast ${
+              className={`block rounded-inset-2 px-3 py-2.5 text-sm transition-fast ${
                 pathname === child.href
                   ? "bg-primary/10 text-primary"
-                  : "text-foreground hover:bg-zinc-800 hover:translate-x-0.5"
+                  : "text-foreground hover:bg-secondary hover:translate-x-0.5"
               }`}
               style={{ transitionDelay: subOpen ? `${index * 25}ms` : '0ms' }}
             >
@@ -490,10 +492,10 @@ function DropdownItem({ item, pathname, parentOpen }: { item: NavItem; pathname:
   return (
     <Link
       href={item.href!}
-      className={`group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-fast ${
+      className={`group flex items-center gap-3 rounded-inset-2 px-3 py-2.5 text-sm transition-fast ${
         pathname === item.href 
           ? "bg-primary/10 text-primary" 
-          : "text-foreground hover:bg-zinc-800 hover:translate-x-0.5"
+          : "text-foreground hover:bg-secondary hover:translate-x-0.5"
       }`}
     >
       <Icon className="h-4 w-4 transition-transform duration-150 group-hover:scale-110" />

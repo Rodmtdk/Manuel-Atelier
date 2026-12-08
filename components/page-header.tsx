@@ -1,7 +1,4 @@
-"use client"
-
 import Image from "next/image"
-import { useEffect, useState } from "react"
 
 interface PageHeaderProps {
   title: string
@@ -16,58 +13,35 @@ export function PageHeader({
   badge,
   backgroundImage,
 }: PageHeaderProps) {
-  const [isLoaded, setIsLoaded] = useState(false)
-
-  useEffect(() => {
-    setIsLoaded(true)
-  }, [])
-
   return (
-    <section className="relative overflow-hidden border-b border-border">
-      {/* Background image */}
-      {backgroundImage && (
-        <>
-          <Image
-            src={backgroundImage}
-            alt=""
-            fill
-            className="object-cover animate-ken-burns"
-            sizes="100vw"
-            priority
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-background via-background/85 to-background/50" />
-        </>
-      )}
-
-      {/* Fallback radial glow */}
-      {!backgroundImage && (
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(0,217,114,0.1),transparent_60%)]" />
-      )}
-
-      <div className={`relative mx-auto max-w-4xl px-4 text-center lg:px-8 ${backgroundImage ? "py-20 lg:py-32" : "py-16 lg:py-24"}`}>
-        {badge && (
-          <span 
-            className={`mb-4 inline-block rounded-full border border-primary/30 bg-primary/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-primary backdrop-blur-sm transition-all duration-500 ${
-              isLoaded ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
-            }`}
-          >
-            {badge}
-          </span>
+    <section className="border-b border-border bg-paper px-5 py-12 text-ink md:px-8 md:py-20">
+      <div className={`mx-auto max-w-6xl ${backgroundImage ? "grid items-center gap-10 lg:grid-cols-[1fr_0.8fr] lg:gap-16" : ""}`}>
+        <div>
+          {badge && (
+            <p className="mb-8 flex items-center gap-3 text-xs font-bold uppercase tracking-[0.18em]">
+              <span className="h-2 w-2 bg-highlight" aria-hidden="true" />
+              {badge}
+            </p>
+          )}
+          <h1 className="max-w-3xl text-balance text-4xl font-bold leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">
+            {title}
+          </h1>
+          <p className="mt-6 max-w-xl text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg">
+            {subtitle}
+          </p>
+        </div>
+        {backgroundImage && (
+          <div className="relative aspect-[4/3] overflow-hidden bg-secondary">
+            <Image
+              src={backgroundImage}
+              alt=""
+              fill
+              className="object-cover"
+              sizes="(max-width: 1024px) 100vw, 45vw"
+              priority
+            />
+          </div>
         )}
-        <h1 
-          className={`text-balance text-3xl font-bold tracking-tight text-foreground md:text-5xl transition-all duration-600 delay-100 ${
-            isLoaded ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
-          }`}
-        >
-          {title}
-        </h1>
-        <p 
-          className={`mx-auto mt-4 max-w-2xl text-pretty text-lg leading-relaxed text-muted-foreground transition-all duration-600 delay-200 ${
-            isLoaded ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
-          }`}
-        >
-          {subtitle}
-        </p>
       </div>
     </section>
   )

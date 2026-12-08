@@ -60,7 +60,7 @@ export function Quiz({ title, questions, className }: QuizProps) {
   if (finished) {
     const pct = Math.round((score / questions.length) * 100)
     return (
-      <div className={cn("rounded-xl border border-border bg-card p-8 text-center", className)}>
+      <div className={cn("rounded-2xl border border-border bg-card p-8 text-center", className)}>
         <Trophy className={cn("mx-auto mb-4 h-12 w-12", pct >= 70 ? "text-primary" : "text-muted-foreground")} />
         <h3 className="mb-2 text-xl font-bold text-foreground">{title} - R{"\u00e9"}sultats</h3>
         <p className="mb-1 text-4xl font-bold">
@@ -89,7 +89,7 @@ export function Quiz({ title, questions, className }: QuizProps) {
   }
 
   return (
-    <div className={cn("rounded-xl border border-border bg-card overflow-hidden", className)}>
+    <div className={cn("rounded-2xl border border-border bg-card overflow-hidden", className)}>
       {/* Header */}
       <div className="flex items-center justify-between border-b border-border bg-secondary/30 px-6 py-3">
         <h3 className="text-sm font-semibold text-foreground">{title}</h3>
@@ -107,7 +107,7 @@ export function Quiz({ title, questions, className }: QuizProps) {
       </div>
 
       {/* Question */}
-      <div className="p-6">
+      <div className="p-4">
         <p className="mb-5 text-base font-medium leading-relaxed text-foreground">{q.question}</p>
 
         {/* Options */}
@@ -131,7 +131,7 @@ export function Quiz({ title, questions, className }: QuizProps) {
                 onClick={() => handleSelect(i)}
                 disabled={confirmed}
                 className={cn(
-                  "flex items-center gap-3 rounded-xl border px-4 py-3 text-left text-sm transition-all",
+                  "flex items-center gap-3 rounded-inset-card border px-4 py-3 text-left text-sm transition-all",
                   optionStyle
                 )}
               >
@@ -161,7 +161,7 @@ export function Quiz({ title, questions, className }: QuizProps) {
         {/* Explanation */}
         {confirmed && (
           <div className={cn(
-            "mt-4 rounded-xl border p-4",
+            "mt-4 rounded-inset-card border p-4",
             isCorrect ? "border-primary/20 bg-primary/5" : "border-destructive/20 bg-destructive/5"
           )}>
             <p className={cn("mb-1 text-xs font-semibold uppercase tracking-wider", isCorrect ? "text-primary" : "text-destructive")}>
