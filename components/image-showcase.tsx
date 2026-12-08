@@ -28,7 +28,7 @@ export function ImageShowcase({
   return (
     <figure
       className={cn(
-        "group overflow-hidden rounded-xl border border-border bg-card",
+        "overflow-hidden bg-card text-card-foreground",
         className
       )}
     >
@@ -42,14 +42,13 @@ export function ImageShowcase({
           src={src}
           alt={alt}
           fill
-          className="object-cover transition-transform duration-500 group-hover:scale-105"
+          className="object-cover"
           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 800px"
           priority={priority}
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-background/60 via-transparent to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
       </div>
       {caption && (
-        <figcaption className="border-t border-border bg-secondary/30 px-4 py-3 text-center text-sm text-muted-foreground">
+        <figcaption className="border-b border-border bg-paper px-1 py-3 text-sm leading-relaxed text-muted-foreground">
           {caption}
         </figcaption>
       )}

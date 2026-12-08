@@ -44,7 +44,7 @@ export function FactCard({
   return (
     <div
       className={cn(
-        "rounded-xl border p-5",
+        "border p-5",
         v.border,
         v.bg,
         className

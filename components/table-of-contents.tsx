@@ -76,6 +76,7 @@ export function TableOfContents({ items, className }: TableOfContentsProps) {
       >
         {/* Collapsed state - vertical tab */}
         <button
+          inert={!isCollapsed}
           onClick={() => setIsCollapsed(false)}
           className={cn(
             "absolute right-0 top-0 flex items-center justify-center rounded-l-lg border border-r-0 border-border bg-popover/95 shadow-xl backdrop-blur-xl transition-all duration-300",
@@ -91,7 +92,7 @@ export function TableOfContents({ items, className }: TableOfContentsProps) {
               Sommaire
             </div>
             {/* Mini progress */}
-            <div className="h-8 w-1 rounded-full bg-zinc-800 overflow-hidden">
+            <div className="h-8 w-1 rounded-full bg-secondary overflow-hidden">
               <div 
                 className="w-full bg-primary rounded-full transition-all duration-300"
                 style={{ height: `${scrollProgress}%` }}
@@ -101,9 +102,10 @@ export function TableOfContents({ items, className }: TableOfContentsProps) {
         </button>
 
         {/* Expanded panel */}
-        <div 
+        <div
+          inert={isCollapsed}
           className={cn(
-            "w-64 rounded-2xl border border-border bg-popover/95 shadow-2xl backdrop-blur-xl transition-all duration-300 origin-right",
+            "w-64 border border-border bg-popover text-popover-foreground shadow-lg transition-all duration-300 origin-right",
             isCollapsed 
               ? "opacity-0 scale-x-0 translate-x-full pointer-events-none" 
               : "opacity-100 scale-x-100 translate-x-0"
@@ -126,7 +128,7 @@ export function TableOfContents({ items, className }: TableOfContentsProps) {
             </div>
 
             {/* Progress bar */}
-            <div className="relative h-1 bg-zinc-800 rounded-full mb-4 overflow-hidden">
+            <div className="relative h-1 bg-secondary rounded-full mb-4 overflow-hidden">
               <div 
                 className="absolute inset-y-0 left-0 bg-gradient-to-r from-primary to-accent rounded-full transition-all duration-300 ease-out"
                 style={{ width: `${scrollProgress}%` }}
@@ -189,7 +191,7 @@ export function TableOfContents({ items, className }: TableOfContentsProps) {
           <div
             inert={!isOpen}
             className={cn(
-              "absolute bottom-14 right-0 mb-2 w-72 max-h-[60vh] max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-border bg-popover/95 shadow-2xl backdrop-blur-xl transition-all duration-200 origin-bottom-right",
+              "absolute bottom-14 right-0 mb-2 w-72 max-h-[60vh] max-w-[calc(100vw-2rem)] overflow-hidden border border-border bg-popover text-popover-foreground shadow-lg transition-all duration-200 origin-bottom-right",
               isOpen 
                 ? "opacity-100 scale-100 translate-y-0 pointer-events-auto" 
                 : "opacity-0 scale-95 translate-y-2 pointer-events-none"
@@ -243,7 +245,7 @@ export function TableOfContents({ items, className }: TableOfContentsProps) {
           <button
             onClick={() => setIsOpen(!isOpen)}
             className={cn(
-              "relative flex h-12 w-12 items-center justify-center rounded-full border shadow-xl backdrop-blur-xl transition-all duration-200",
+              "relative flex h-12 w-12 items-center justify-center border shadow-lg transition-all duration-200",
               isOpen
                 ? "border-primary bg-primary/20 text-primary"
                 : "border-border bg-popover/95 text-muted-foreground hover:bg-secondary hover:text-primary hover:border-primary/30"
