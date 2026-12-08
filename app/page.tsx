@@ -108,38 +108,21 @@ export default function HomePage() {
   return (
     <>
       {/* Hero */}
-      <section className="relative overflow-hidden border-b border-border px-4 py-20 lg:px-8 lg:py-32">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(0,217,114,0.1),transparent_50%)]" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_right,rgba(14,230,214,0.06),transparent_50%)]" />
-        <div className="relative mx-auto max-w-5xl text-center">
-          <span className="mb-6 inline-block rounded-full border border-primary/30 bg-primary/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-primary">
-            Encyclopédie d{"'"}Atelier
-          </span>
-          <h1 className="text-balance text-4xl font-bold tracking-tight text-foreground md:text-6xl lg:text-7xl">
-            Manuel d{"'"}Atelier{" "}
-            <span className="bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
-              Usinage & Rectification
-            </span>
+      <section className="home-hero bg-paper px-5 pb-28 pt-20 text-ink sm:px-8 md:pb-40 md:pt-32">
+        <div className="mx-auto flex max-w-6xl flex-col items-center text-center">
+          <p className="mb-8 text-xs font-bold uppercase tracking-[0.2em]">L’encyclopédie de l’usinage</p>
+          <h1 className="max-w-5xl text-balance text-5xl font-bold leading-[1.02] tracking-tight sm:text-6xl lg:text-8xl">
+            Le savoir-faire se transmet <span className="bg-primary px-1 text-primary-foreground">à l’atelier.</span>
           </h1>
-          <p className="mx-auto mt-6 max-w-2xl text-pretty text-lg leading-relaxed text-muted-foreground md:text-xl">
-            L{"'"}encyclopédie complète qui transmet toutes les compétences en
-            fraisage, tournage et rectification. Du débutant au professionnel.
+          <p className="mt-7 max-w-xl text-pretty text-base leading-relaxed text-ink/70 sm:text-lg">
+            Fraisage, tournage, rectification : les connaissances et les outils pour apprendre, comprendre et pratiquer.
           </p>
-          <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
-            <Link
-              href="/demarrage"
-              className="group flex items-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-all hover:brightness-110"
-            >
-              <Rocket className="h-4 w-4" />
-              Commencer
-              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+          <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
+            <Link href="/demarrage" className="inline-flex min-h-12 items-center gap-3 bg-ink px-6 py-3 text-sm font-bold uppercase text-paper transition-colors hover:bg-primary hover:text-primary-foreground">
+              Commencer <ArrowRight className="h-4 w-4" />
             </Link>
-            <Link
-              href="/calculateur"
-              className="flex items-center gap-2 rounded-xl border border-border bg-card px-6 py-3 text-sm font-semibold text-foreground transition-all hover:border-primary/30 hover:bg-secondary"
-            >
-              <Calculator className="h-4 w-4" />
-              Calculateur de vitesses
+            <Link href="/calculateur" className="inline-flex min-h-12 items-center gap-3 border border-ink px-6 py-3 text-sm font-bold uppercase text-ink transition-colors hover:bg-primary">
+              Calculateur <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
         </div>
@@ -164,17 +147,12 @@ export default function HomePage() {
       </BannerImage>
 
       {/* Stats */}
-      <section className="border-b border-border bg-secondary/20 px-4 py-12 lg:px-8">
-        <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-center gap-8 md:gap-16">
+      <section className="border-b border-border px-5 py-10 lg:px-8">
+        <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-8">
           {stats.map((stat) => (
-            <div key={stat.label} className="flex items-center gap-3 text-center">
-              <stat.icon className="h-8 w-8 text-primary" />
-              <div>
-                <div className="animate-shimmer text-2xl font-bold">
-                  {stat.value}
-                </div>
-                <div className="text-sm text-muted-foreground">{stat.label}</div>
-              </div>
+            <div key={stat.label} className="flex items-baseline gap-3">
+              <span className="text-3xl font-bold text-primary">{stat.value}</span>
+              <span className="text-sm font-medium uppercase tracking-wide text-muted-foreground">{stat.label}</span>
             </div>
           ))}
         </div>
@@ -183,39 +161,27 @@ export default function HomePage() {
       {/* Categories grid */}
       <section className="px-4 py-20 lg:px-8">
         <div className="mx-auto max-w-6xl">
-          <div className="mb-12 text-center">
-            <h2 className="text-3xl font-bold text-foreground md:text-4xl">
-              Apprendre
-            </h2>
-            <p className="mt-3 text-muted-foreground">
-              Explorez chaque domaine de l{"'"}usinage avec des guides détaillés
-              et des ressources professionnelles.
+          <div className="mb-12 flex flex-col justify-between gap-4 md:flex-row md:items-end">
+            <div>
+              <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-primary">Le manuel</p>
+              <h2 className="text-balance text-4xl font-bold tracking-tight text-foreground md:text-6xl">
+                Les métiers de <span className="bg-primary px-1 text-primary-foreground">l’atelier.</span>
+              </h2>
+            </div>
+            <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
+              Explorez chaque domaine de l’usinage avec des guides détaillés et des ressources professionnelles.
             </p>
           </div>
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-px border border-border bg-border sm:grid-cols-2 lg:grid-cols-3">
             {categories.map((cat) => (
-              <Link
-                key={cat.href}
-                href={cat.href}
-                className="animate-fade-in group relative overflow-hidden rounded-2xl border border-border bg-card p-6 backdrop-blur-sm transition-all hover:border-primary/30 hover:shadow-xl hover:shadow-primary/5"
-              >
-                <div
-                  className={`absolute inset-0 bg-gradient-to-br ${cat.color} opacity-0 transition-opacity group-hover:opacity-100`}
-                />
-                <div className="relative">
-                  <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-secondary">
-                    <cat.icon className="h-6 w-6 text-primary" />
-                  </div>
-                  <h3 className="mb-2 text-lg font-semibold text-foreground">
-                    {cat.title}
-                  </h3>
-                  <p className="text-sm leading-relaxed text-muted-foreground">
-                    {cat.description}
-                  </p>
-                  <div className="mt-4 flex items-center gap-1 text-sm font-medium text-primary">
-                    Découvrir
-                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                  </div>
+              <Link key={cat.href} href={cat.href} className="group flex min-h-48 flex-col justify-between gap-6 bg-background p-6 transition-colors hover:bg-secondary">
+                <div className="flex items-start justify-between gap-4">
+                  <cat.icon className="h-6 w-6 text-primary" />
+                  <ArrowRight className="h-5 w-5 text-muted-foreground transition-transform group-hover:translate-x-1 group-hover:text-primary" />
+                </div>
+                <div>
+                  <h3 className="text-xl font-bold text-foreground">{cat.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{cat.description}</p>
                 </div>
               </Link>
             ))}

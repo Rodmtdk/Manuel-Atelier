@@ -223,14 +223,12 @@ export function HeaderNav() {
   return (
     <>
       {/* Header fixe */}
-      <header className="fixed top-0 left-0 right-0 z-header h-16 border-b border-border/50 bg-background/80 backdrop-blur-xl">
-        <div className="mx-auto flex h-full max-w-7xl items-center justify-between px-4">
+      <header className="fixed top-0 left-0 right-0 z-header h-16 border-b border-ink/10 bg-paper text-ink">
+        <div className="mx-auto flex h-full max-w-7xl items-center justify-between gap-4 px-4 lg:px-8">
           {/* Logo */}
-          <Link href="/" className="group flex items-center gap-2">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary transition-smooth group-hover:scale-105 group-hover:shadow-lg group-hover:shadow-primary/20">
-              <Wrench className="h-5 w-5 text-primary-foreground" />
-            </div>
-            <span className="hidden font-bold text-foreground sm:inline">Manuel d&apos;Atelier</span>
+          <Link href="/" className="flex flex-col leading-none text-ink" aria-label="Manuel d’Atelier, accueil">
+            <span className="text-lg font-bold uppercase tracking-tighter sm:text-xl">Manuel d&apos;Atelier</span>
+            <span className="text-[10px] font-bold uppercase tracking-wide">Usinage &amp; savoir-faire</span>
           </Link>
 
           {/* Navigation desktop */}
@@ -252,18 +250,18 @@ export function HeaderNav() {
             <button
               onClick={() => setSearchOpen(true)}
               aria-label="Rechercher"
-              className="flex h-10 items-center gap-2 rounded-full border border-border bg-muted/50 px-3 text-sm text-muted-foreground transition-smooth hover:border-primary/30 hover:bg-muted hover:text-foreground"
+              className="flex h-10 items-center gap-2 border border-ink/20 px-3 text-sm text-ink transition-colors hover:bg-primary"
             >
               <Search className="h-4 w-4" />
               <span className="hidden sm:inline">Rechercher...</span>
-              <kbd className="hidden rounded bg-background px-1.5 py-0.5 text-xs font-mono text-muted-foreground md:inline">
+              <kbd className="hidden bg-ink/10 px-1.5 py-0.5 text-xs font-mono text-ink md:inline">
                 Ctrl+K
               </kbd>
             </button>
 
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="flex h-10 w-10 items-center justify-center rounded-full text-muted-foreground transition-smooth hover:bg-muted hover:text-foreground lg:hidden"
+              className="flex h-10 w-10 items-center justify-center text-ink transition-colors hover:bg-primary lg:hidden"
               aria-label="Menu"
             >
               {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -275,7 +273,7 @@ export function HeaderNav() {
       {/* Menu mobile */}
       <div
         inert={!mobileMenuOpen}
-        className={`fixed inset-0 z-dropdown bg-background pt-16 lg:hidden transition-all duration-300 ${
+        className={`fixed inset-x-0 bottom-0 top-16 z-dropdown bg-background lg:hidden transition-all duration-300 ${
           mobileMenuOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
         }`}
       >
@@ -396,10 +394,10 @@ function DropdownMenu({
       onMouseLeave={onLeave}
     >
       <button
-        className={`flex h-9 items-center gap-1 rounded-lg px-3 text-sm font-medium transition-smooth ${
+        className={`flex h-9 items-center gap-1 px-3 text-sm font-semibold uppercase transition-colors ${
           isActive
-            ? "bg-primary/10 text-primary"
-            : "text-muted-foreground hover:bg-muted hover:text-foreground"
+            ? "bg-primary text-primary-foreground"
+            : "text-ink hover:bg-primary"
         }`}
       >
         {category.title}
