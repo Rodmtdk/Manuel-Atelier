@@ -59,7 +59,7 @@ export function SectionsoudurePopup() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="sectionsoudure-dialog-title"
-            className="relative w-full max-w-lg animate-scale-in rounded-2xl border border-accent/30 bg-zinc-900 p-7 shadow-2xl shadow-black/50"
+            className="relative w-full max-w-lg animate-scale-in rounded-2xl border border-accent/30 bg-popover p-7 shadow-2xl shadow-black/50"
           >
             <button
               type="button"

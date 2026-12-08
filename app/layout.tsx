@@ -21,7 +21,7 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: "#111111",
+  themeColor: "#f7f7f5",
   width: "device-width",
   initialScale: 1,
 }
@@ -32,7 +32,7 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="fr" className="dark bg-background">
+    <html lang="fr" className="bg-background">
       <body className={`${spaceGrotesk.variable} ${jetbrainsMono.variable} font-sans`}>
         <HeaderNav />
         <main className="min-h-screen pt-16">

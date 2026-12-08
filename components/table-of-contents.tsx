@@ -78,7 +78,7 @@ export function TableOfContents({ items, className }: TableOfContentsProps) {
         <button
           onClick={() => setIsCollapsed(false)}
           className={cn(
-            "absolute right-0 top-0 flex items-center justify-center rounded-l-lg border border-r-0 border-border bg-zinc-900/95 shadow-xl backdrop-blur-xl transition-all duration-300",
+            "absolute right-0 top-0 flex items-center justify-center rounded-l-lg border border-r-0 border-border bg-popover/95 shadow-xl backdrop-blur-xl transition-all duration-300",
             isCollapsed 
               ? "w-10 h-24 opacity-100 translate-x-0" 
               : "w-0 h-0 opacity-0 translate-x-full overflow-hidden"
@@ -103,7 +103,7 @@ export function TableOfContents({ items, className }: TableOfContentsProps) {
         {/* Expanded panel */}
         <div 
           className={cn(
-            "w-64 rounded-2xl border border-border bg-zinc-900/95 shadow-2xl backdrop-blur-xl transition-all duration-300 origin-right",
+            "w-64 rounded-2xl border border-border bg-popover/95 shadow-2xl backdrop-blur-xl transition-all duration-300 origin-right",
             isCollapsed 
               ? "opacity-0 scale-x-0 translate-x-full pointer-events-none" 
               : "opacity-100 scale-x-100 translate-x-0"
@@ -118,7 +118,7 @@ export function TableOfContents({ items, className }: TableOfContentsProps) {
               </div>
               <button
                 onClick={() => setIsCollapsed(true)}
-                className="p-1.5 rounded-md text-muted-foreground hover:bg-zinc-800 hover:text-foreground transition-colors"
+                className="p-1.5 rounded-md text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors"
                 aria-label="Reduire le sommaire"
               >
                 <ChevronRight className="h-4 w-4" />
@@ -148,8 +148,8 @@ export function TableOfContents({ items, className }: TableOfContentsProps) {
                       isActive
                         ? "bg-primary/10 text-primary"
                         : isPast
-                          ? "text-foreground/70 hover:bg-zinc-800 hover:text-foreground"
-                          : "text-muted-foreground hover:bg-zinc-800 hover:text-foreground"
+                          ? "text-foreground/70 hover:bg-secondary hover:text-foreground"
+                          : "text-muted-foreground hover:bg-secondary hover:text-foreground"
                     )}
                   >
                     <ChevronRight className={cn(
@@ -173,9 +173,9 @@ export function TableOfContents({ items, className }: TableOfContentsProps) {
         <button
           onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
           className={cn(
-            "flex h-10 w-10 items-center justify-center rounded-full border border-border bg-zinc-900/95 text-muted-foreground shadow-xl backdrop-blur-xl transition-all duration-200",
+            "flex h-10 w-10 items-center justify-center rounded-full border border-border bg-popover/95 text-muted-foreground shadow-xl backdrop-blur-xl transition-all duration-200",
             showBackToTop 
-              ? "opacity-100 translate-y-0 pointer-events-auto hover:bg-zinc-800 hover:text-primary" 
+              ? "opacity-100 translate-y-0 pointer-events-auto hover:bg-secondary hover:text-primary" 
               : "opacity-0 translate-y-4 pointer-events-none"
           )}
           aria-label="Retour en haut"
@@ -189,7 +189,7 @@ export function TableOfContents({ items, className }: TableOfContentsProps) {
           <div
             inert={!isOpen}
             className={cn(
-              "absolute bottom-14 right-0 mb-2 w-72 max-h-[60vh] max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-border bg-zinc-900/95 shadow-2xl backdrop-blur-xl transition-all duration-200 origin-bottom-right",
+              "absolute bottom-14 right-0 mb-2 w-72 max-h-[60vh] max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-border bg-popover/95 shadow-2xl backdrop-blur-xl transition-all duration-200 origin-bottom-right",
               isOpen 
                 ? "opacity-100 scale-100 translate-y-0 pointer-events-auto" 
                 : "opacity-0 scale-95 translate-y-2 pointer-events-none"
@@ -204,7 +204,7 @@ export function TableOfContents({ items, className }: TableOfContentsProps) {
               <button 
                 onClick={() => setIsOpen(false)}
                 aria-label="Fermer le sommaire"
-                className="p-1 rounded-md text-muted-foreground hover:bg-zinc-800 hover:text-foreground transition-colors"
+                className="p-1 rounded-md text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -224,7 +224,7 @@ export function TableOfContents({ items, className }: TableOfContentsProps) {
                         "flex w-full items-center gap-2 rounded-inset-dialog px-3 py-2.5 text-left transition-colors",
                         isActive
                           ? "bg-primary/10 text-primary"
-                          : "text-foreground hover:bg-zinc-800"
+                          : "text-foreground hover:bg-secondary"
                       )}
                     >
                       <ChevronRight className={cn(
@@ -246,7 +246,7 @@ export function TableOfContents({ items, className }: TableOfContentsProps) {
               "relative flex h-12 w-12 items-center justify-center rounded-full border shadow-xl backdrop-blur-xl transition-all duration-200",
               isOpen
                 ? "border-primary bg-primary/20 text-primary"
-                : "border-border bg-zinc-900/95 text-muted-foreground hover:bg-zinc-800 hover:text-primary hover:border-primary/30"
+                : "border-border bg-popover/95 text-muted-foreground hover:bg-secondary hover:text-primary hover:border-primary/30"
             )}
             aria-label={isOpen ? "Fermer le sommaire" : "Ouvrir le sommaire"}
             aria-expanded={isOpen}

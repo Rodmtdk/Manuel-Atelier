@@ -112,16 +112,16 @@ export default function HomePage() {
         <div className="mx-auto flex max-w-6xl flex-col items-center text-center">
           <p className="mb-8 text-xs font-bold uppercase tracking-[0.2em]">L’encyclopédie de l’usinage</p>
           <h1 className="max-w-5xl text-balance text-5xl font-bold leading-[1.02] tracking-tight sm:text-6xl lg:text-8xl">
-            Le savoir-faire se transmet <span className="bg-primary px-1 text-primary-foreground">à l’atelier.</span>
+            Le savoir-faire se transmet <span className="bg-highlight px-1 text-ink">à l’atelier.</span>
           </h1>
           <p className="mt-7 max-w-xl text-pretty text-base leading-relaxed text-ink/70 sm:text-lg">
             Fraisage, tournage, rectification : les connaissances et les outils pour apprendre, comprendre et pratiquer.
           </p>
           <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
-            <Link href="/demarrage" className="inline-flex min-h-12 items-center gap-3 bg-ink px-6 py-3 text-sm font-bold uppercase text-paper transition-colors hover:bg-primary hover:text-primary-foreground">
+            <Link href="/demarrage" className="inline-flex min-h-12 items-center gap-3 bg-ink px-6 py-3 text-sm font-bold uppercase text-paper transition-colors hover:bg-highlight hover:text-ink">
               Commencer <ArrowRight className="h-4 w-4" />
             </Link>
-            <Link href="/calculateur" className="inline-flex min-h-12 items-center gap-3 border border-ink px-6 py-3 text-sm font-bold uppercase text-ink transition-colors hover:bg-primary">
+            <Link href="/calculateur" className="inline-flex min-h-12 items-center gap-3 border border-ink px-6 py-3 text-sm font-bold uppercase text-ink transition-colors hover:bg-highlight">
               Calculateur <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
@@ -165,7 +165,7 @@ export default function HomePage() {
             <div>
               <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-primary">Le manuel</p>
               <h2 className="text-balance text-4xl font-bold tracking-tight text-foreground md:text-6xl">
-                Les métiers de <span className="bg-primary px-1 text-primary-foreground">l’atelier.</span>
+                Les métiers de <span className="bg-highlight px-1 text-ink">l’atelier.</span>
               </h2>
             </div>
             <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
