@@ -8,11 +8,11 @@ export function HomeHero() {
       <Image src="/images/atelier-precision.png" alt="Pièce métallique montée sur un tour de précision" fill priority className="object-cover object-[60%_center]" sizes="100vw" />
       <div className="absolute inset-0 bg-ink/35" aria-hidden="true" />
       <div className="relative mx-auto flex w-full max-w-[1600px] flex-col items-start px-6 pb-10 pt-20 sm:px-10 md:pb-12 lg:px-16">
-        <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-paper">Le savoir prend forme ici.</p>
+        <p className="flex items-center gap-3 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-paper"><span className="h-2 w-8 bg-accent" aria-hidden="true" />Le savoir prend forme ici.</p>
         <h1 className="mt-5 max-w-3xl text-balance text-6xl font-bold leading-[0.95] tracking-[-0.06em] sm:text-7xl lg:text-8xl">La matière.<br />Le geste.<br /><span className="text-highlight">Vous.</span></h1>
         <p className="mt-6 max-w-sm text-base leading-relaxed text-paper sm:text-lg">Entrez dans le monde de l’usinage, une découverte à la fois.</p>
         <div className="mt-8 flex flex-wrap gap-3">
-          <Link href="#explorer" className="group inline-flex min-h-12 items-center gap-12 bg-paper px-5 py-3 font-mono text-xs font-bold uppercase tracking-wider text-ink transition-colors hover:bg-highlight">Explorer l’atelier <ArrowDownRight className="h-4 w-4 transition-transform group-hover:translate-y-1" aria-hidden="true" /></Link>
+          <Link href="#explorer" className="group inline-flex min-h-12 items-center gap-12 bg-primary px-5 py-3 font-mono text-xs font-bold uppercase tracking-wider text-primary-foreground transition-colors hover:bg-accent">Explorer l’atelier <ArrowDownRight className="h-4 w-4 transition-transform group-hover:translate-y-1" aria-hidden="true" /></Link>
           <Link href="/demarrage" className="group inline-flex min-h-12 items-center gap-5 border border-paper/70 px-5 py-3 font-mono text-xs font-bold uppercase tracking-wider text-paper transition-colors hover:bg-paper hover:text-ink">Je débute <ArrowUpRight className="h-4 w-4" aria-hidden="true" /></Link>
         </div>
       </div>

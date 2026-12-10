@@ -3,6 +3,7 @@ import { Space_Grotesk, JetBrains_Mono } from "next/font/google"
 import "./globals.css"
 import { HeaderNav } from "@/components/header-nav"
 import { Footer } from "@/components/footer"
+import { QuickActions } from "@/components/quick-actions"
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
@@ -39,6 +40,7 @@ export default function RootLayout({
           {children}
         </main>
         <Footer />
+        <QuickActions />
       </body>
     </html>
   )

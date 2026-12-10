@@ -9,7 +9,7 @@ const sections = [
 
 export function Footer() {
   return (
-    <footer className="bg-ink text-paper">
+    <footer className="bg-ink pb-20 text-paper sm:pb-0">
       <div className="mx-auto max-w-7xl px-5 py-16 md:px-8 md:py-20">
         <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr]">
           <div><Link href="/" className="inline-flex items-center gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-md bg-paper text-sm font-bold text-ink">M<span className="text-primary">.</span></span><span className="text-lg font-bold tracking-tight">Manuel d&apos;Atelier</span></Link><p className="mt-5 max-w-xs text-sm leading-relaxed text-paper/70">Les connaissances et les bons repères pour comprendre et pratiquer l&apos;usinage.</p></div>
