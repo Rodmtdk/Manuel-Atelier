@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next"
 import { Space_Grotesk, JetBrains_Mono } from "next/font/google"
 import "./globals.css"
+import { linksForSection, manualSections } from "@/lib/manual-sections"
 import { HeaderNav } from "@/components/header-nav"
 import { Footer } from "@/components/footer"
 import { QuickActions } from "@/components/quick-actions"
@@ -25,7 +26,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="fr" id="haut" className={`${sans.variable} ${mono.variable} bg-background`}>
       <body className="font-sans">
         <a href="#contenu" className="skip-link">Aller au contenu</a>
-        <HeaderNav />
+        <HeaderNav sections={manualSections.map((section) => ({
+          id: section.id,
+          label: section.label,
+          links: linksForSection(section),
+        }))} />
         <main id="contenu" tabIndex={-1} className="min-h-[60vh]">{children}</main>
         <Footer />
         <QuickActions />

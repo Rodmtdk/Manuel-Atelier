@@ -5,9 +5,11 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { ArrowUpRight, Menu, X } from "lucide-react"
 import { SearchDialog } from "@/components/search-dialog"
-import { linksForSection, manualSections } from "@/lib/manual-sections"
+import type { ManualLink } from "@/lib/manual-sections"
 
-export function HeaderNav() {
+type MenuSection = { id: string; label: string; links: ManualLink[] }
+
+export function HeaderNav({ sections }: { sections: MenuSection[] }) {
   const pathname = usePathname()
   const menu = useRef<HTMLDialogElement>(null)
   const close = () => menu.current?.close()
@@ -34,11 +36,11 @@ export function HeaderNav() {
             <button type="button" aria-label="Fermer le menu" className="icon-control" onClick={close}><X aria-hidden="true" /></button>
           </div>
           <nav aria-label="Toutes les fiches" className="grid sm:grid-cols-3">
-            {manualSections.map((section) => (
+            {sections.map((section) => (
               <div className="menu-column" key={section.id}>
                 <h3 className="mb-2 text-lg font-medium tracking-tight">{section.label}</h3>
                 <ul>
-                  {linksForSection(section).map((link) => <li key={link.href}><Link href={link.href} onClick={close} aria-current={pathname === link.href ? "page" : undefined} className="menu-link">{link.label}<ArrowUpRight className="size-4 shrink-0" aria-hidden="true" /></Link></li>)}
+                  {section.links.map((link) => <li key={link.href}><Link href={link.href} onClick={close} aria-current={pathname === link.href ? "page" : undefined} className="menu-link">{link.label}<ArrowUpRight className="size-4 shrink-0" aria-hidden="true" /></Link></li>)}
                 </ul>
               </div>
             ))}
