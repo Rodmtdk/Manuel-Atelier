@@ -186,7 +186,7 @@ export function HeaderNav() {
   const searchableEntries = [...searchIndex, ...navigationSearchIndex]
   const searchResults = normalizeSearchText(searchQuery)
     ? searchableEntries
-        .filter((item, index, entries) => entries.findIndex((candidate) => candidate.href === item.href && candidate.title === item.title) === index)
+        .filter((item, index, entries) => entries.findIndex((candidate) => candidate.href === item.href) === index)
         .filter((item) => {
           const searchableText = normalizeSearchText([item.title, ...item.keywords].join(" "))
           const queryWords = normalizeSearchText(searchQuery).split(" ")
@@ -409,7 +409,7 @@ function DropdownMenu({
 
       <div 
         inert={!isOpen}
-        className={`absolute left-0 top-full z-dropdown mt-2 min-w-[220px] rounded-xl border border-border bg-popover/95 p-2 shadow-2xl backdrop-blur-xl transition-all duration-200 origin-top ${
+        className={`absolute left-0 top-full z-dropdown min-w-[220px] rounded-xl border border-border bg-popover/95 p-2 shadow-2xl backdrop-blur-xl transition-all duration-200 origin-top ${
           isOpen 
             ? "opacity-100 scale-100 translate-y-0 pointer-events-auto" 
             : "opacity-0 scale-95 -translate-y-2 pointer-events-none"
@@ -471,7 +471,7 @@ function DropdownItem({ item, pathname, parentOpen }: { item: NavItem; pathname:
 
         <div 
           inert={!subOpen}
-          className={`absolute left-full top-0 z-dropdown ml-2 min-w-[180px] rounded-xl border border-border bg-popover/95 p-2 shadow-2xl backdrop-blur-xl transition-all duration-150 origin-left ${
+          className={`absolute left-full top-0 z-dropdown min-w-[180px] rounded-xl border border-border bg-popover/95 p-2 shadow-2xl backdrop-blur-xl transition-all duration-150 origin-left ${
             subOpen 
               ? "opacity-100 scale-100 translate-x-0 pointer-events-auto" 
               : "opacity-0 scale-95 -translate-x-1 pointer-events-none"
