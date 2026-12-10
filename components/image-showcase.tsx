@@ -28,7 +28,7 @@ export function ImageShowcase({
   return (
     <figure
       className={cn(
-        "overflow-hidden bg-card text-card-foreground",
+        "overflow-hidden rounded-xl border border-border bg-card text-card-foreground",
         className
       )}
     >
@@ -48,7 +48,7 @@ export function ImageShowcase({
         />
       </div>
       {caption && (
-        <figcaption className="border-b border-border bg-paper px-1 py-3 text-sm leading-relaxed text-muted-foreground">
+        <figcaption className="bg-card px-4 py-3 text-sm leading-relaxed text-muted-foreground">
           {caption}
         </figcaption>
       )}

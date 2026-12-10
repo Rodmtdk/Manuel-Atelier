@@ -223,12 +223,12 @@ export function HeaderNav() {
   return (
     <>
       {/* Header fixe */}
-      <header className="fixed top-0 left-0 right-0 z-header h-16 border-b border-ink/10 bg-paper text-ink">
-        <div className="mx-auto flex h-full max-w-7xl items-center justify-between gap-4 px-4 lg:px-8">
+      <header className="fixed top-0 left-0 right-0 z-header h-16 border-b border-ink/10 bg-paper/95 text-ink backdrop-blur-md">
+        <div className="mx-auto flex h-full max-w-7xl items-center justify-between gap-4 px-5 lg:px-8">
           {/* Logo */}
-          <Link href="/" className="flex flex-col leading-none text-ink" aria-label="Manuel d’Atelier, accueil">
-            <span className="text-lg font-bold uppercase tracking-tighter sm:text-xl">Manuel d&apos;Atelier</span>
-            <span className="text-[10px] font-bold uppercase tracking-wide">Usinage &amp; savoir-faire</span>
+          <Link href="/" className="flex items-center gap-3 text-ink" aria-label="Manuel d’Atelier, accueil">
+            <span className="flex h-9 w-9 items-center justify-center rounded-md bg-ink text-sm font-bold text-paper" aria-hidden="true">M<span className="text-highlight">.</span></span>
+            <span className="flex flex-col gap-1 leading-none"><span className="text-sm font-bold tracking-tight sm:text-base">Manuel d&apos;Atelier</span><span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">Usinage &amp; savoir-faire</span></span>
           </Link>
 
           {/* Navigation desktop */}
@@ -250,7 +250,7 @@ export function HeaderNav() {
             <button
               onClick={() => setSearchOpen(true)}
               aria-label="Rechercher"
-              className="flex h-10 items-center gap-2 rounded-full border border-ink/20 px-4 text-sm text-ink transition-colors hover:border-primary hover:text-primary"
+              className="flex h-10 items-center gap-2 rounded-md border border-border bg-secondary/50 px-3 text-sm text-ink transition-colors hover:border-primary hover:text-primary"
             >
               <Search className="h-4 w-4" />
               <span className="hidden sm:inline">Rechercher...</span>

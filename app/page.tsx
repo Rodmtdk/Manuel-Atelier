@@ -50,7 +50,7 @@ export default function HomePage() {
 
           <div className="grid gap-4 lg:grid-cols-2">
             {subjects.map((subject, index) => (
-              <article key={subject.title} className="flex flex-col rounded-2xl bg-secondary p-6 text-secondary-foreground sm:p-8">
+              <article key={subject.title} className="flex flex-col rounded-xl border border-border bg-card p-6 text-card-foreground shadow-sm sm:p-8">
                 <div className="mb-8 flex items-start justify-between gap-4">
                   <div>
                     <span className={`mb-5 inline-block h-2.5 w-10 rounded-full ${index === 0 ? "bg-primary" : "bg-accent"}`} aria-hidden="true" />
@@ -72,7 +72,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="bg-primary px-5 py-20 text-primary-foreground md:px-8 md:py-24">
+      <section className="bg-ink px-5 py-20 text-paper md:px-8 md:py-24">
         <div className="mx-auto grid max-w-7xl items-center gap-10 lg:grid-cols-2 lg:gap-20">
           <div>
             <p className="mb-4 text-xs font-bold uppercase tracking-[0.18em] text-primary-foreground/80">Pensé pour la pratique</p>
@@ -101,7 +101,7 @@ export default function HomePage() {
               { title: "Calculer ses vitesses", text: "Préparez vos réglages de coupe selon votre opération.", href: "/calculateur", link: "Ouvrir le calculateur", icon: Calculator },
               { title: "Travailler en sécurité", text: "Identifiez les risques et adoptez les bons réflexes.", href: "/securite", link: "Voir les consignes", icon: ShieldCheck },
             ].map((item) => (
-              <Link key={item.href} href={item.href} className="group flex min-h-64 flex-col rounded-2xl border border-border bg-card p-6 text-card-foreground transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-xl sm:p-8">
+              <Link key={item.href} href={item.href} className="group flex min-h-64 flex-col rounded-xl border border-border bg-card p-6 text-card-foreground shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-lg sm:p-8">
                 <item.icon className="mb-8 h-7 w-7 text-primary" aria-hidden="true" />
                 <h3 className="text-xl font-bold tracking-tight">{item.title}</h3>
                 <p className="mt-3 max-w-xs text-sm leading-relaxed text-muted-foreground">{item.text}</p>

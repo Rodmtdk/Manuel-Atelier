@@ -58,7 +58,7 @@ export function InfoCard({
   }
 
   return (
-    <div className={cn("border border-border bg-card p-5 text-card-foreground sm:p-6", className)}>
+    <div className={cn("rounded-xl border border-border bg-card p-6 text-card-foreground shadow-sm sm:p-7", className)}>
       <h3 className="mb-4 text-lg font-bold tracking-tight text-card-foreground">
         {title}
       </h3>

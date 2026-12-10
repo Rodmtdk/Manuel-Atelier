@@ -17,7 +17,7 @@ interface TableOfContentsProps {
 export function TableOfContents({ items, className }: TableOfContentsProps) {
   const [activeId, setActiveId] = useState<string>("")
   const [isOpen, setIsOpen] = useState(false)
-  const [isCollapsed, setIsCollapsed] = useState(false)
+  const [isCollapsed, setIsCollapsed] = useState(true)
   const [showBackToTop, setShowBackToTop] = useState(false)
   const [scrollProgress, setScrollProgress] = useState(0)
 
@@ -81,14 +81,14 @@ export function TableOfContents({ items, className }: TableOfContentsProps) {
           className={cn(
             "absolute right-0 top-0 flex items-center justify-center rounded-l-lg border border-r-0 border-border bg-popover/95 shadow-xl backdrop-blur-xl transition-all duration-300",
             isCollapsed 
-              ? "w-10 h-24 opacity-100 translate-x-0" 
+              ? "w-10 h-32 opacity-100 translate-x-0" 
               : "w-0 h-0 opacity-0 translate-x-full overflow-hidden"
           )}
           aria-label="Ouvrir le sommaire"
         >
           <div className="flex flex-col items-center gap-2">
             <ChevronLeft className="h-4 w-4 text-primary" />
-            <div className="writing-mode-vertical text-xs font-medium text-muted-foreground">
+            <div className="text-xs font-medium text-muted-foreground" style={{ writingMode: "vertical-rl" }}>
               Sommaire
             </div>
             {/* Mini progress */}
@@ -274,10 +274,6 @@ export function TableOfContents({ items, className }: TableOfContentsProps) {
 
       {/* CSS for vertical text */}
       <style jsx>{`
-        .writing-mode-vertical {
-          writing-mode: vertical-rl;
-          text-orientation: mixed;
-        }
         .scrollbar-thin::-webkit-scrollbar {
           width: 4px;
         }

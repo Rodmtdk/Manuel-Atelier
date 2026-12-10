@@ -5,7 +5,7 @@ export function NumberField({ id, label, unit, value, onChange, hint }: { id: st
 }
 
 export function Result({ label, value, unit }: { label: string; value: string; unit: string }) {
-  return <div className="rounded-xl bg-secondary p-5 text-secondary-foreground"><p className="text-sm font-medium text-muted-foreground">{label}</p><p className="mt-2 text-2xl font-bold tracking-tight text-foreground">{value} <span className="text-sm font-medium text-muted-foreground">{unit}</span></p></div>
+  return <div className="rounded-xl border border-border bg-card p-5 text-card-foreground shadow-sm"><p className="text-sm font-medium text-muted-foreground">{label}</p><p className="mt-3 font-mono text-2xl font-bold tracking-tight text-foreground">{value} <span className="font-sans text-sm font-medium text-muted-foreground">{unit}</span></p></div>
 }
 
 export function Notice({ children }: { children: ReactNode }) {
