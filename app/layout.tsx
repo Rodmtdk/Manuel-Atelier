@@ -15,13 +15,13 @@ const jetbrainsMono = JetBrains_Mono({
 })
 
 export const metadata: Metadata = {
-  title: "Manuel d'Atelier - Usinage & Rectification",
+  title: "Manuel d’Atelier | Comprendre et pratiquer l’usinage",
   description:
-    "Encyclopédie complète d'usinage et rectification. Fraisage, tournage, rectification, calculateur de vitesses de coupe et guides professionnels.",
+    "Guides d’usinage, méthodes d’atelier et calculateurs pratiques pour apprendre et progresser.",
 }
 
 export const viewport: Viewport = {
-  themeColor: "#f7f7f5",
+  themeColor: "#ffffff",
   width: "device-width",
   initialScale: 1,
 }

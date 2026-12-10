@@ -1,99 +1,35 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import Image from "next/image"
+import { ArrowDownRight, ArrowRight, BookOpen, Calculator, ShieldCheck } from "lucide-react"
 import { HomeHero } from "@/components/home-hero"
-import { FactStrip } from "@/components/fact-card"
-import {
-  Wrench,
-  Settings,
-  Calculator,
-  ShieldAlert,
-  Rocket,
-  Disc,
-  ArrowRight,
-  BookOpen,
-  Gauge,
-  Layers,
-  Flame,
-  Thermometer,
-} from "lucide-react"
 
 export const metadata: Metadata = {
-  title: "Manuel d'Atelier - Usinage & Rectification",
-  description:
-    "Encyclopédie complète d'usinage et de rectification. Fraisage, tournage, rectification : guides illustrés, quiz interactifs et calculateurs.",
+  title: "Manuel d’Atelier | Comprendre et pratiquer l’usinage",
+  description: "Apprenez les fondamentaux de l’usinage, explorez les procédés et retrouvez les outils utiles à l’atelier.",
 }
 
-const categories = [
+const subjects = [
   {
-    title: "Fraisage Conventionnel",
-    description: "Prise en main de la fraiseuse, réglages et opérations courantes.",
-    href: "/fraisage/conventionnel",
-    icon: Wrench,
-    color: "from-primary/20 to-primary/5",
+    title: "Usiner une pièce",
+    description: "Choisissez votre machine et découvrez les opérations, les réglages et les gestes essentiels.",
+    links: [
+      { label: "Fraisage conventionnel", href: "/fraisage/conventionnel" },
+      { label: "Fraisage CNC", href: "/fraisage/cnc" },
+      { label: "Tournage conventionnel", href: "/tournage/conventionnel" },
+      { label: "Tournage CNC", href: "/tournage/cnc" },
+      { label: "Rectification", href: "/rectification" },
+    ],
   },
   {
-    title: "Fraisage CNC",
-    description: "Programmation, choix des outils et parcours d’usinage.",
-    href: "/fraisage/cnc",
-    icon: Settings,
-    color: "from-accent/20 to-accent/5",
-  },
-  {
-    title: "Tournage Conventionnel",
-    description: "Les opérations au tour, du dressage au filetage.",
-    href: "/tournage/conventionnel",
-    icon: Wrench,
-    color: "from-primary/20 to-primary/5",
-  },
-  {
-    title: "Tournage CNC",
-    description: "Les bases du tournage numérique, de la programmation à la pièce.",
-    href: "/tournage/cnc",
-    icon: Settings,
-    color: "from-accent/20 to-accent/5",
-  },
-  {
-    title: "Rectification",
-    description: "Meules, rectification plane et cylindrique, état de surface.",
-    href: "/rectification",
-    icon: Disc,
-    color: "from-primary/20 to-primary/5",
-  },
-  {
-    title: "CAO/FAO",
-    description: "Du dessin de la pièce à la préparation de son usinage.",
-    href: "/cao-fao",
-    icon: Layers,
-    color: "from-accent/20 to-accent/5",
-  },
-  {
-    title: "Résistance des Matériaux",
-    description: "Comprendre les contraintes, la flexion et la torsion.",
-    href: "/rdm",
-    icon: Gauge,
-    color: "from-primary/20 to-primary/5",
-  },
-  {
-    title: "Soudure",
-    description: "Procédés MIG, MAG, TIG et MMA : gestes, défauts et contrôles.",
-    href: "/soudure",
-    icon: Flame,
-    color: "from-accent/20 to-accent/5",
-  },
-  {
-    title: "Matériaux & Traitements",
-    description: "Aciers et alliages, trempe, revenu et cémentation.",
-    href: "/materiaux",
-    icon: Thermometer,
-    color: "from-primary/20 to-primary/5",
-  },
-  {
-    title: "Sécurité en Atelier",
-    description: "Protections, bonnes pratiques et premiers secours.",
-    href: "/securite",
-    icon: ShieldAlert,
-    color: "from-destructive/20 to-destructive/5",
+    title: "Concevoir & comprendre",
+    description: "Passez du dessin à la fabrication et comprenez le comportement des pièces.",
+    links: [
+      { label: "CAO / FAO", href: "/cao-fao" },
+      { label: "Résistance des matériaux", href: "/rdm" },
+      { label: "Matériaux et traitements", href: "/materiaux" },
+      { label: "Soudure", href: "/soudure" },
+    ],
   },
 ]
 
@@ -102,148 +38,76 @@ export default function HomePage() {
     <>
       <HomeHero />
 
-      {/* Categories grid */}
-      <section className="border-t border-border bg-card px-5 py-16 text-card-foreground md:py-24 lg:px-8">
-        <div className="mx-auto max-w-6xl">
-          <div className="mb-10 flex flex-col justify-between gap-4 md:mb-14 md:flex-row md:items-end">
-            <div>
-              <p className="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground">À consulter</p>
-              <h2 className="text-balance text-4xl font-bold tracking-tight md:text-5xl">Dans le manuel</h2>
+      <section id="explorer" className="scroll-mt-20 bg-background px-5 py-20 text-foreground md:px-8 md:py-28">
+        <div className="mx-auto max-w-7xl">
+          <div className="mb-10 flex flex-col justify-between gap-5 md:mb-14 md:flex-row md:items-end">
+            <div className="max-w-2xl">
+              <p className="mb-4 text-xs font-bold uppercase tracking-[0.18em] text-primary">Explorer le manuel</p>
+              <h2 className="text-balance text-4xl font-bold leading-[1.08] tracking-tight sm:text-5xl md:text-6xl">Le bon savoir,<br />au bon moment.</h2>
             </div>
-            <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
-              Choisissez un sujet et retrouvez les bases, les méthodes et les points à retenir.
-            </p>
+            <p className="max-w-sm text-base leading-relaxed text-muted-foreground">Un projet en tête ou une notion à revoir ? Choisissez votre point de départ.</p>
           </div>
-          <div className="grid gap-x-12 md:grid-cols-2">
-            {categories.map((cat) => (
-              <Link key={cat.href} href={cat.href} className="group flex items-center justify-between gap-5 border-t border-border py-5 text-card-foreground">
-                <div>
-                  <h3 className="text-lg font-bold transition-colors group-hover:underline group-hover:decoration-highlight group-hover:decoration-4 group-hover:underline-offset-4">{cat.title}</h3>
-                  <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{cat.description}</p>
+
+          <div className="grid gap-4 lg:grid-cols-2">
+            {subjects.map((subject, index) => (
+              <article key={subject.title} className="flex flex-col rounded-2xl bg-secondary p-6 text-secondary-foreground sm:p-8">
+                <div className="mb-8 flex items-start justify-between gap-4">
+                  <div>
+                    <span className={`mb-5 inline-block h-2.5 w-10 rounded-full ${index === 0 ? "bg-primary" : "bg-accent"}`} aria-hidden="true" />
+                    <h3 className="text-2xl font-bold tracking-tight sm:text-3xl">{subject.title}</h3>
+                    <p className="mt-3 max-w-md text-sm leading-relaxed text-muted-foreground sm:text-base">{subject.description}</p>
+                  </div>
+                  <ArrowDownRight className="h-6 w-6 shrink-0 text-primary" aria-hidden="true" />
                 </div>
-                <ArrowRight className="h-5 w-5 shrink-0 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                <div className="mt-auto border-t border-border">
+                  {subject.links.map((link) => (
+                    <Link key={link.href} href={link.href} className="group flex min-h-12 items-center justify-between gap-4 border-b border-border py-3 text-sm font-semibold transition-colors hover:text-primary sm:text-base">
+                      {link.label}<ArrowRight className="h-4 w-4 shrink-0 transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true" />
+                    </Link>
+                  ))}
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="bg-primary px-5 py-20 text-primary-foreground md:px-8 md:py-24">
+        <div className="mx-auto grid max-w-7xl items-center gap-10 lg:grid-cols-2 lg:gap-20">
+          <div>
+            <p className="mb-4 text-xs font-bold uppercase tracking-[0.18em] text-primary-foreground/80">Pensé pour la pratique</p>
+            <h2 className="max-w-xl text-balance text-4xl font-bold leading-[1.08] tracking-tight sm:text-5xl">De la théorie<br />à la pièce finie.</h2>
+            <p className="mt-6 max-w-lg text-base leading-relaxed text-primary-foreground/90 sm:text-lg">Comprendre un procédé, préparer une opération, vérifier un calcul : retrouvez les repères qui vous accompagnent à chaque étape.</p>
+            <Link href="/demarrage" className="group mt-8 inline-flex min-h-12 items-center gap-5 rounded-full bg-highlight px-6 py-3 text-sm font-bold text-ink transition-transform hover:-translate-y-0.5">
+              Découvrir le guide de démarrage <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+            </Link>
+          </div>
+          <div className="relative aspect-[16/11] overflow-hidden rounded-2xl bg-secondary">
+            <Image src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/rectification%20spiroconique-I2klxPyOfPOflNSdRyK7Ua6SOBhhn1.jpg" alt="Rectification de précision d’un engrenage spiroconique" fill className="object-cover" sizes="(max-width: 1024px) 100vw, 50vw" />
+          </div>
+        </div>
+      </section>
+
+      <section className="bg-background px-5 py-20 text-foreground md:px-8 md:py-28">
+        <div className="mx-auto max-w-7xl">
+          <div className="mb-10 flex flex-col gap-4">
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-accent">À portée de main</p>
+            <h2 className="text-balance text-4xl font-bold tracking-tight sm:text-5xl">Les essentiels de l’atelier.</h2>
+            <p className="max-w-xl text-base leading-relaxed text-muted-foreground">Des ressources pratiques pour apprendre, préparer votre travail et agir en sécurité.</p>
+          </div>
+          <div className="grid gap-4 md:grid-cols-3">
+            {[
+              { title: "Bien démarrer", text: "Découvrez les bases et construisez vos premiers repères.", href: "/demarrage", link: "Suivre le guide", icon: BookOpen },
+              { title: "Calculer ses vitesses", text: "Préparez vos réglages de coupe selon votre opération.", href: "/calculateur", link: "Ouvrir le calculateur", icon: Calculator },
+              { title: "Travailler en sécurité", text: "Identifiez les risques et adoptez les bons réflexes.", href: "/securite", link: "Voir les consignes", icon: ShieldCheck },
+            ].map((item) => (
+              <Link key={item.href} href={item.href} className="group flex min-h-64 flex-col rounded-2xl border border-border bg-card p-6 text-card-foreground transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-xl sm:p-8">
+                <item.icon className="mb-8 h-7 w-7 text-primary" aria-hidden="true" />
+                <h3 className="text-xl font-bold tracking-tight">{item.title}</h3>
+                <p className="mt-3 max-w-xs text-sm leading-relaxed text-muted-foreground">{item.text}</p>
+                <span className="mt-auto flex items-center gap-2 pt-8 text-sm font-bold text-primary">{item.link}<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" /></span>
               </Link>
             ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Facts + feature image */}
-      <section className="border-t border-border px-4 py-16 lg:px-8">
-        <div className="mx-auto max-w-6xl">
-          <div className="mb-10 grid items-center gap-8 lg:grid-cols-5">
-            <div className="lg:col-span-2">
-              <div className="group relative aspect-[4/3] overflow-hidden rounded-2xl border border-border">
-                <Image
-                  src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/rectification%20spiroconique-I2klxPyOfPOflNSdRyK7Ua6SOBhhn1.jpg"
-                  alt="Rectification CNC d'un engrenage spiroconique de haute précision"
-                  fill
-                  className="object-cover transition-transform duration-700 group-hover:scale-105"
-                  sizes="(max-width: 1024px) 100vw, 40vw"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-background/70 via-transparent to-transparent" />
-                <span className="absolute bottom-3 left-3 rounded-inset-image-large bg-background/70 px-3 py-1.5 text-xs font-semibold text-foreground backdrop-blur-sm">
-                  Rectification spiroconique
-                </span>
-              </div>
-            </div>
-            <div className="lg:col-span-3">
-              <FactStrip
-                facts={[
-                  {
-                    fact: "Un engrenage spiroconique de différentiel automobile tourne jusqu'à 4 000 tr/min et transmet plusieurs centaines de Nm de couple. La moindre imprécision de 0,01 mm génère un bruit perceptible.",
-                    variant: "accent",
-                  },
-                  {
-                    fact: "Les broches de tours CNC modernes atteignent 15 000 tr/min. À cette vitesse, un copeau d'acier est éjecté à plus de 200 km/h — d'où l'importance capitale des protections.",
-                    variant: "default",
-                  },
-                  {
-                    fact: "La meule de rectification contient des millions de grains abrasifs. Chacun agit comme un micro-outil de coupe, permettant des tolérances de 0,001 mm — soit 50 fois plus fin qu'un cheveu humain.",
-                    variant: "highlight",
-                  },
-                ]}
-                className="grid-cols-1"
-              />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Compact gallery */}
-      <section className="border-t border-border bg-secondary/10 px-4 py-16 lg:px-8">
-        <div className="mx-auto max-w-6xl">
-          <div className="mb-10 text-center">
-            <h2 className="text-3xl font-bold text-foreground md:text-4xl">
-              L{"'"}Atelier en Images
-            </h2>
-          </div>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {[
-              {
-                src: "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/tournage-conv1-AeqQSvQl5OISTypBxTtimDtx2X231w.jpg",
-                label: "Tournage conventionnel",
-              },
-              {
-                src: "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/fraisage%20conv-tubZTGEt01gknbdEw46e5E2wB02vyw.jpg",
-                label: "Fraisage conventionnel",
-              },
-              {
-                src: "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/fraisage-cnc.jpg-4r4iswSu1DX2bbB1n0dejMY2mR79bC.webp",
-                label: "Fraisage CNC",
-              },
-              {
-                src: "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/mesure.jpg-d9PceTfRum5SrQA2rafUKjXyvPzUJe.png",
-                label: "Métrologie",
-              },
-            ].map((img, i) => (
-              <div
-                key={i}
-                className="group relative aspect-[4/3] overflow-hidden rounded-xl border border-border"
-              >
-                <Image
-                  src={img.src}
-                  alt={img.label}
-                  fill
-                  className="object-cover transition-transform duration-500 group-hover:scale-105"
-                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-background/80 via-transparent to-transparent" />
-                <span className="absolute bottom-3 left-3 rounded-inset-image bg-background/70 px-3 py-1.5 text-xs font-semibold text-foreground backdrop-blur-sm">
-                  {img.label}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Explore guides CTA */}
-      <section className="border-t border-border px-4 py-16 lg:px-8">
-        <div className="mx-auto max-w-4xl text-center">
-          <BookOpen className="mx-auto mb-4 h-10 w-10 text-primary" />
-          <h2 className="text-2xl font-bold text-foreground md:text-3xl">
-            Commencez votre apprentissage
-          </h2>
-          <p className="mx-auto mt-3 max-w-xl text-muted-foreground">
-            Chaque module contient des guides illustrés, des quiz interactifs et
-            des calculateurs pour maîtriser les techniques d{"'"}usinage.
-          </p>
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
-            <Link
-              href="/demarrage"
-              className="inline-flex items-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-all hover:brightness-110"
-            >
-              <Rocket className="h-4 w-4" />
-              Guide de démarrage
-            </Link>
-            <Link
-              href="/calculateur"
-              className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-6 py-3 text-sm font-semibold text-foreground transition-all hover:border-primary/30 hover:bg-secondary"
-            >
-              <Calculator className="h-4 w-4" />
-              Calculateur de vitesses
-            </Link>
           </div>
         </div>
       </section>

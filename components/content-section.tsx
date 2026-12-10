@@ -14,8 +14,8 @@ export function ContentSection({
   id,
 }: ContentSectionProps) {
   return (
-    <section id={id} className={cn("scroll-mt-24 border-b border-border py-12 md:py-16", className)}>
-      <h2 className="mb-8 max-w-3xl text-balance text-2xl font-bold tracking-tight text-foreground md:text-3xl">
+    <section id={id} className={cn("scroll-mt-24 border-b border-border py-14 md:py-20", className)}>
+      <h2 className="mb-8 max-w-3xl text-balance text-3xl font-bold leading-tight tracking-tight text-foreground md:mb-10 md:text-4xl">
         {title}
       </h2>
       {children}

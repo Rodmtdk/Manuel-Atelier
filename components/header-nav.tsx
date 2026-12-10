@@ -250,7 +250,7 @@ export function HeaderNav() {
             <button
               onClick={() => setSearchOpen(true)}
               aria-label="Rechercher"
-              className="flex h-10 items-center gap-2 border border-ink/20 px-3 text-sm text-ink transition-colors hover:bg-highlight"
+              className="flex h-10 items-center gap-2 rounded-full border border-ink/20 px-4 text-sm text-ink transition-colors hover:border-primary hover:text-primary"
             >
               <Search className="h-4 w-4" />
               <span className="hidden sm:inline">Rechercher...</span>
@@ -262,7 +262,8 @@ export function HeaderNav() {
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               className="flex h-10 w-10 items-center justify-center text-ink transition-colors hover:bg-highlight lg:hidden"
-              aria-label="Menu"
+              aria-label={mobileMenuOpen ? "Fermer le menu" : "Ouvrir le menu"}
+              aria-expanded={mobileMenuOpen}
             >
               {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
@@ -394,10 +395,12 @@ function DropdownMenu({
       onMouseLeave={onLeave}
     >
       <button
-        className={`flex h-9 items-center gap-1 px-3 text-sm font-semibold uppercase transition-colors ${
+        onClick={(event) => { event.stopPropagation(); isOpen ? onLeave() : onEnter() }}
+        aria-expanded={isOpen}
+        className={`flex h-9 items-center gap-1 rounded-full px-3 text-sm font-semibold transition-colors ${
           isActive
             ? "bg-primary text-primary-foreground"
-            : "text-ink hover:bg-highlight"
+            : "text-ink hover:bg-secondary"
         }`}
       >
         {category.title}
@@ -405,6 +408,7 @@ function DropdownMenu({
       </button>
 
       <div 
+        inert={!isOpen}
         className={`absolute left-0 top-full z-dropdown mt-2 min-w-[220px] rounded-xl border border-border bg-popover/95 p-2 shadow-2xl backdrop-blur-xl transition-all duration-200 origin-top ${
           isOpen 
             ? "opacity-100 scale-100 translate-y-0 pointer-events-auto" 
@@ -452,6 +456,8 @@ function DropdownItem({ item, pathname, parentOpen }: { item: NavItem; pathname:
         onMouseLeave={handleSubLeave}
       >
         <button
+          onClick={(event) => { event.stopPropagation(); setSubOpen((open) => !open) }}
+          aria-expanded={subOpen}
           className={`group flex w-full items-center gap-3 rounded-inset-2 px-3 py-2.5 text-sm transition-fast ${
             item.children.some((c) => pathname === c.href)
               ? "bg-primary/10 text-primary"
@@ -464,6 +470,7 @@ function DropdownItem({ item, pathname, parentOpen }: { item: NavItem; pathname:
         </button>
 
         <div 
+          inert={!subOpen}
           className={`absolute left-full top-0 z-dropdown ml-2 min-w-[180px] rounded-xl border border-border bg-popover/95 p-2 shadow-2xl backdrop-blur-xl transition-all duration-150 origin-left ${
             subOpen 
               ? "opacity-100 scale-100 translate-x-0 pointer-events-auto" 
@@ -526,6 +533,7 @@ function MobileNavItem({
       <div style={{ animationDelay: `${delay}ms` }} className="animate-fade-in">
         <button
           onClick={onToggle}
+          aria-expanded={expanded}
           className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left transition-fast ${
             isChildActive ? "bg-primary/10 text-primary" : "text-foreground hover:bg-muted"
           }`}
@@ -538,6 +546,7 @@ function MobileNavItem({
         </button>
 
         <div 
+          inert={!expanded}
           className={`ml-8 mt-1 space-y-1 border-l border-border pl-4 overflow-hidden transition-all duration-300 ${
             expanded ? 'max-h-48 opacity-100' : 'max-h-0 opacity-0'
           }`}

@@ -14,7 +14,7 @@ export function PageHeader({
   backgroundImage,
 }: PageHeaderProps) {
   return (
-    <section className="border-b border-border bg-paper px-5 py-12 text-ink md:px-8 md:py-20">
+    <section className="border-b border-border bg-paper px-5 py-14 text-ink md:px-8 md:py-24">
       <div className={`mx-auto max-w-6xl ${backgroundImage ? "grid items-center gap-10 lg:grid-cols-[1fr_0.8fr] lg:gap-16" : ""}`}>
         <div>
           {badge && (
