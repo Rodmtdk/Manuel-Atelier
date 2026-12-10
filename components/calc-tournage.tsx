@@ -1,88 +1,447 @@
 "use client"
 
 import { useState } from "react"
-import { CalculatorActions, NumberField, Notice, Result, exportCsv, formatNumber } from "@/components/calculator-ui"
-import { positive, spindleSpeed, turningFeed } from "@/lib/machining"
+import {
+  FieldGrid,
+  Fold,
+  Note,
+  NumberField,
+  ReferenceLine,
+  SelectField,
+  SettingSheet,
+  SourceLink,
+  Step,
+  Workspace,
+  exportCsv,
+  formatNumber as fmt,
+} from "@/components/calculator-ui"
+import { MachineChoice, MachineLimits, machineCsv } from "@/components/calculator-machine"
+import {
+  cuttingSpeed,
+  machineRotation,
+  newMachine,
+  readNumber,
+  spindleRpm,
+  threadLead,
+  turningFeed,
+} from "@/lib/machining"
+import {
+  operations,
+  sources,
+  turnColumns,
+  turnFeedRanges,
+  turningReference,
+  turningRows,
+  type Operation,
+  type Pass,
+  type Tool,
+} from "@/lib/cutting-data"
 
-type Column = "hssFine" | "hssRough" | "carbFine" | "carbRough" | "hssThread" | "carbThread"
-type Operation = "exterieur" | "interieur" | "tronconnage" | "filetage"
-const columns: { key: Column; label: string; range: string }[] = [
-  { key: "hssFine", label: "HSS", range: "0,05–0,1" }, { key: "hssRough", label: "HSS", range: "0,1–0,2" },
-  { key: "carbFine", label: "Carbure", range: "0,05–0,2" }, { key: "carbRough", label: "Carbure", range: "0,2–0,3" },
-  { key: "hssThread", label: "HSS · filet", range: "pas du filet" }, { key: "carbThread", label: "Carbure · filet", range: "pas du filet" },
-]
-const rows: { material: string; values: (number | null)[] }[] = [
-  { material: "Acier non allié", values: [50, 40, 250, 200, 35, 120] },
-  { material: "Acier faiblement allié", values: [30, 20, 150, 130, 20, 80] },
-  { material: "Acier fortement allié", values: [20, 15, 120, 100, 15, 60] },
-  { material: "Acier moulé faiblement allié", values: [30, 20, 150, 120, 20, 75] },
-  { material: "Acier inoxydable", values: [null, 20, 150, 130, 20, 90] },
-  { material: "Fonte lamellaire (EN-GJL)", values: [null, 30, 80, 60, 20, 30] },
-  { material: "Fonte modulaire (EN-GJM)", values: [30, 25, 100, 80, 15, 40] },
-  { material: "Fonte sphéroïdale (EN-GJS)", values: [55, 45, 90, 70, 25, 40] },
-  { material: "Aluminium tendre sans silicium", values: [250, 200, 550, 400, 150, 230] },
-  { material: "Aluminium dur, sans ou avec peu de silicium", values: [120, 80, 250, 200, 90, 110] },
-  { material: "Aluminium à plus de 12 % de silicium", values: [80, 40, 120, 100, 45, 60] },
-]
+type Cut = {
+  row: number
+  tool: Tool
+  pass: Pass
+  op: Operation
+  d: string
+  custom: boolean
+  vc: string
+  feed: string | null
+  pitch: string
+  starts: string
+}
+const initial: Cut = {
+  row: 0,
+  tool: "hss",
+  pass: "finition",
+  op: "exterieur",
+  d: "50",
+  custom: false,
+  vc: "",
+  feed: null,
+  pitch: "",
+  starts: "1",
+}
+
+function TurnTable({
+  selected,
+  onPick,
+}: {
+  selected: [number, number] | null
+  onPick: (row: number, col: number) => void
+}) {
+  return (
+    <Fold title="Consulter le tableau de tournage complet">
+      <p>
+        Vc en m/min. Choisissez une case pour l’utiliser dans la fiche. Un tiret indique une donnée
+        illisible, jamais remplacée par une estimation.
+      </p>
+      <div
+        tabIndex={0}
+        role="region"
+        aria-label="Tableau défilant des vitesses de coupe"
+        className="overflow-x-auto"
+      >
+        <table className="w-full min-w-[44rem] border-collapse text-sm text-ink">
+          <caption className="sr-only">Tableau d’atelier transmis : tournage extérieur et filetage</caption>
+          <thead>
+            <tr className="border-b border-border">
+              <th scope="col" className="p-2 text-left">
+                Matière
+              </th>
+              {turnColumns.map((name, c) => (
+                <th key={name} scope="col" className="p-2">
+                  {name}
+                  <span className="block font-normal text-muted-foreground">
+                    {c < 4 ? `${turnFeedRanges[c].map((n) => fmt(n)).join("–")} mm/tr` : "selon le filet"}
+                  </span>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {turningRows.map((r, i) => (
+              <tr key={r.material} className="border-b border-border">
+                <th scope="row" className="p-2 text-left font-medium">
+                  {r.material}
+                </th>
+                {r.values.map((v, c) => (
+                  <td className="text-center" key={c}>
+                    {v === null ? (
+                      "—"
+                    ) : (
+                      <button
+                        type="button"
+                        aria-pressed={selected?.[0] === i && selected[1] === c}
+                        aria-label={`${r.material}, ${turnColumns[c]}, ${v} m/min`}
+                        onClick={() => onPick(i, c)}
+                        className="min-h-11 min-w-11 rounded-md font-mono hover:bg-secondary aria-pressed:bg-ink aria-pressed:text-paper"
+                      >
+                        {v}
+                      </button>
+                    )}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </Fold>
+  )
+}
 
 export function TournageCalc() {
-  const [operation, setOperation] = useState<Operation>("exterieur")
-  const [machine, setMachine] = useState("conventionnel")
-  const [diameter, setDiameter] = useState("50")
-  const [vc, setVc] = useState("")
-  const [feed, setFeed] = useState("")
-  const [maxRpm, setMaxRpm] = useState("")
-  const [chosenRpm, setChosenRpm] = useState("")
-  const [selection, setSelection] = useState<{ row: number; col: number } | null>(null)
-  const [sourceVc, setSourceVc] = useState<number | null>(null)
-  const halfSpeed = operation === "interieur" || operation === "tronconnage"
-  const d = positive(diameter), v = positive(vc), f = positive(feed), limit = positive(maxRpm), chosen = chosenRpm.trim() ? positive(chosenRpm) : undefined
-  const result = d && v && limit && (chosenRpm.trim() === "" || chosen) ? spindleSpeed(v, d, limit, chosen || undefined) : null
-  const selectedColumn = selection ? columns[selection.col] : null
-  const feedRanges = [[0.05, 0.1], [0.1, 0.2], [0.05, 0.2], [0.2, 0.3]]
-  const feedOutsideRange = f && selection && selection.col < 4 && (f < feedRanges[selection.col][0] || f > feedRanges[selection.col][1])
-
-  function choose(row: number, col: number) {
-    const value = rows[row].values[col]
-    if (value === null) return
-    const threadColumn = col >= 4
-    const nextOperation = threadColumn ? "filetage" : operation === "filetage" ? "exterieur" : operation
-    setOperation(nextOperation)
-    setSelection({ row, col })
-    setSourceVc(value)
-    setVc(String(value / (nextOperation === "interieur" || nextOperation === "tronconnage" ? 2 : 1)))
+  const [cut, setCut] = useState<Cut>(initial),
+    [machine, setMachine] = useState(() => newMachine())
+  const ref = turningReference(cut.row, cut.tool, cut.pass, cut.op)
+  const thread = cut.op === "filetage",
+    material = turningRows[cut.row]?.material ?? "Autre nuance identifiée"
+  const toolName = cut.tool === "hss" ? "Acier rapide (HSS)" : "Carbure"
+  const d = readNumber(cut.d, "diameter"),
+    vc = readNumber(cut.custom ? cut.vc : String(ref.vc ?? ""), "vc")
+  const feedText = cut.feed ?? (!cut.custom && ref.range ? fmt(ref.range[0]) : "")
+  const f = readNumber(feedText, "feed"),
+    pitch = readNumber(cut.pitch, "pitch"),
+    starts = readNumber(cut.starts, "starts")
+  const perTurn = thread
+    ? pitch.value && starts.value
+      ? threadLead(pitch.value, starts.value)
+      : null
+    : f.value
+  const rangeError =
+    !cut.custom && ref.range && f.value !== null && (f.value < ref.range[0] || f.value > ref.range[1])
+      ? `Plage de cette ligne : ${ref.range.map((v) => fmt(v)).join(" à ")} mm/tr. Pour une autre avance, utilisez votre fiche outil.`
+      : undefined
+  const invalid = d.error || vc.error || (thread ? pitch.error || starts.error : f.error || rangeError)
+  const missing =
+    !vc.value && !cut.custom
+      ? "Pas de vitesse lisible pour cette combinaison. Choisissez « Ma fiche outil » et reportez une Vc documentée."
+      : !d.value || !vc.value
+        ? "Renseignez le diamètre et la vitesse de coupe de la fiche outil."
+        : !perTurn
+          ? thread
+            ? "Recopiez le pas du plan et le nombre de départs du filet."
+            : "Renseignez l’avance par tour de votre outil pour cette opération."
+          : undefined
+  const theory = d.value && vc.value ? spindleRpm(vc.value, d.value) : null
+  const plan = machineRotation(
+    "turn",
+    machine,
+    theory,
+    invalid ? "Corrigez le champ signalé dans les données de coupe." : undefined,
+    missing
+  )
+  const actualVc = plan.actual && d.value ? cuttingSpeed(plan.actual, d.value) : null
+  const rate = plan.actual && perTurn ? turningFeed(plan.actual, perTurn) : null
+  const unitValue = (v: number | null, unit: string) => (v === null ? "—" : `${fmt(v, 4)} ${unit}`)
+  const patch = (changes: Partial<Cut>) => setCut((current) => ({ ...current, ...changes }))
+  function changeReference(changes: Partial<Cut>) {
+    setCut((current) => ({ ...current, vc: "", feed: null, pitch: "", starts: "1", ...changes }))
+    setMachine((m) => ({ ...m, mounting: "", chosen: "" }))
   }
-
-  function changeOperation(next: Operation) {
-    setOperation(next)
-    if (selection && ((next === "filetage") !== (selection.col >= 4))) {
-      setSelection(null); setSourceVc(null); setVc("")
-    } else if (sourceVc !== null) {
-      setVc(String(sourceVc / (next === "interieur" || next === "tronconnage" ? 2 : 1)))
-    }
+  function pickCell(row: number, column: number) {
+    changeReference({
+      row,
+      custom: false,
+      tool: [0, 1, 4].includes(column) ? "hss" : "carbure",
+      pass: column === 1 || column === 3 ? "ebauche" : "finition",
+      op: column >= 4 ? "filetage" : thread ? "exterieur" : cut.op,
+    })
   }
-
-  return <div className="flex flex-col gap-8">
-    <Notice><strong>Valeurs indicatives, pas une consigne machine.</strong> Vérifiez la nuance, l’outil, le bridage et les limites du mandrin, de la pièce et de la machine avant toute coupe. Le tableau fourni concerne le tournage ; une vitesse adaptée dépend aussi des conditions réelles.</Notice>
-    <section>
-      <div className="mb-5 flex flex-col justify-between gap-3 sm:flex-row sm:items-end"><div><p className="text-xs font-bold uppercase tracking-wider text-primary">1 · Choisir une référence</p><h2 className="mt-2 text-2xl font-bold">Tableau des vitesses de coupe</h2></div><p className="max-w-sm text-sm leading-relaxed text-muted-foreground">Sélectionnez une case : sa valeur Vc est reportée dans le calcul. Faites défiler le tableau horizontalement si nécessaire.</p></div>
-      <div className="overflow-x-auto rounded-xl border border-border"><table className="w-full min-w-[900px] text-sm"><caption className="sr-only">Vitesses de coupe en m/min selon le matériau, l’outil et l’avance</caption><thead className="bg-secondary text-secondary-foreground"><tr><th rowSpan={2} scope="col" className="px-4 py-3 text-left">Matière</th><th colSpan={4} scope="colgroup" className="px-3 py-3 text-center">Tournage extérieur · Vc (m/min)</th><th colSpan={2} scope="colgroup" className="px-3 py-3 text-center">Filetage · Vc (m/min)</th></tr><tr>{columns.map((c) => <th scope="col" key={c.key} className="px-2 py-3 text-center"><span className="block">{c.label}</span><span className="text-xs font-normal text-muted-foreground">{c.range} {c.key.includes("Thread") ? "" : "mm/tr"}</span></th>)}</tr></thead><tbody>{rows.map((row, ri) => <tr key={row.material} className="border-t border-border"><th scope="row" className="px-4 py-3 text-left font-medium">{row.material}</th>{row.values.map((value, ci) => <td key={columns[ci].key} className="p-1 text-center">{value === null ? <span className="text-muted-foreground" aria-label="Valeur illisible sur le document">—</span> : <button type="button" aria-label={`${row.material}, ${columns[ci].label}, ${columns[ci].range}, ${value} mètres par minute`} aria-pressed={selection?.row === ri && selection.col === ci} onClick={() => choose(ri, ci)} className={`min-h-10 min-w-14 rounded-lg px-2 font-semibold transition-colors ${selection?.row === ri && selection.col === ci ? "bg-primary text-primary-foreground" : "text-foreground hover:bg-secondary"}`}>{value}</button>}</td>)}</tr>)}</tbody></table></div>
-      <p className="mt-3 text-xs leading-relaxed text-muted-foreground">D’après le tableau transmis. Les cases illisibles ne sont pas estimées. Pour le tournage intérieur et le tronçonnage, la Vc sélectionnée est divisée par deux conformément à la note du document. Les plages indiquent l’avance, pas une valeur automatiquement imposée.</p>
-    </section>
-    <section className="flex flex-col gap-5"><div><p className="text-xs font-bold uppercase tracking-wider text-primary">2 · Préparer le réglage</p><h2 className="mt-2 text-2xl font-bold">Paramètres de tournage</h2></div>
-      <div className="grid gap-5 sm:grid-cols-2"><div><label htmlFor="turn-operation" className="mb-2 block text-sm font-semibold">Opération</label><select id="turn-operation" value={operation} onChange={(e) => changeOperation(e.target.value as Operation)} className="w-full rounded-lg border border-border bg-card px-4 py-3 text-foreground"><option value="exterieur">Tournage extérieur</option><option value="interieur">Tournage intérieur</option><option value="tronconnage">Tronçonnage</option><option value="filetage">Filetage</option></select></div><div><label htmlFor="turn-machine" className="mb-2 block text-sm font-semibold">Machine</label><select id="turn-machine" value={machine} onChange={(e) => setMachine(e.target.value)} className="w-full rounded-lg border border-border bg-card px-4 py-3 text-foreground"><option value="conventionnel">Conventionnelle</option><option value="cnc">CNC</option></select></div></div>
-      {selection && <p className="text-sm text-muted-foreground">Référence : <strong className="text-foreground">{rows[selection.row].material} · {selectedColumn?.label}</strong>{halfSpeed ? ` · ${sourceVc} ÷ 2 = ${vc} m/min` : ""}. {selectedColumn && selection.col < 4 ? `Plage d’avance du tableau : ${selectedColumn.range} mm/tr.` : "Indiquez le pas du filet ci-dessous."}</p>}
-      {feedOutsideRange && <p className="text-sm font-semibold text-accent">L’avance saisie est hors de la plage associée à la case sélectionnée. Vérifiez votre choix et les recommandations de l’outil.</p>}
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        <NumberField id="turn-d" label="Diamètre de coupe D" unit="mm" value={diameter} onChange={setDiameter} hint="Diamètre au point de coupe ; il peut varier pendant l’opération." />
-        <NumberField id="turn-vc" label="Vitesse de coupe Vc" unit="m/min" value={vc} onChange={(value) => { setVc(value); setSelection(null); setSourceVc(null) }} hint="Sélectionnez une case ou saisissez votre propre valeur." />
-        <NumberField id="turn-feed" label={operation === "filetage" ? "Pas / avance par tour" : "Avance par tour f"} unit="mm/tr" value={feed} onChange={setFeed} hint={operation === "filetage" ? "Pour un filet à un départ, renseignez le pas. Un filet à plusieurs départs nécessite son avance par tour (lead)." : "À définir selon l’outil et les conditions de coupe."} />
-        <NumberField id="turn-max" label="Limite maximale de broche" unit="tr/min" value={maxRpm} onChange={setMaxRpm} hint="Saisissez la plus basse des limites applicables (machine, mandrin, pièce et fixation)." />
-        <NumberField id="turn-chosen" label="Vitesse choisie (facultatif)" unit="tr/min" value={chosenRpm} onChange={setChosenRpm} hint={machine === "conventionnel" ? "Indiquez un palier disponible sur votre machine." : "Indiquez la vitesse de broche souhaitée ; elle reste limitée au plafond saisi."} />
-      </div>
-    </section>
-    <section aria-live="polite"><p className="text-xs font-bold uppercase tracking-wider text-primary">3 · Résultats</p><h2 className="mt-2 text-2xl font-bold">Réglage calculé</h2>{!result ? <p className="mt-4 rounded-xl bg-secondary p-5 text-sm leading-relaxed text-secondary-foreground">Renseignez un diamètre, une Vc et une limite de broche positifs pour calculer. La vitesse choisie doit aussi être positive si elle est renseignée.</p> : <><div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4"><Result label="Rotation théorique" value={formatNumber(result.theoretical)} unit="tr/min" /><Result label="Rotation retenue" value={formatNumber(result.actual)} unit="tr/min" /><Result label="Vc réelle au diamètre saisi" value={formatNumber(result.effectiveVc, 1)} unit="m/min" /><Result label={operation === "filetage" ? "Avance synchronisée théorique" : "Avance de travail"} value={f ? formatNumber(turningFeed(result.actual, f), 1) : "—"} unit="mm/min" /></div><div className="mt-4 flex flex-col gap-2 text-sm leading-relaxed text-muted-foreground">{result.limited && <p className="font-semibold text-accent">La vitesse demandée dépasse la limite : le calcul utilise le plafond indiqué.</p>}{chosen && chosen > result.theoretical && <p className="font-semibold text-accent">La vitesse choisie dépasse la vitesse théorique correspondant à la Vc saisie. Vérifiez votre réglage.</p>}{machine === "conventionnel" && !chosenRpm && <p>Sur une machine à paliers, saisissez une vitesse disponible : le résultat ne sélectionne pas automatiquement un rapport de boîte.</p>}{operation === "filetage" && <p>Le filetage exige une avance synchronisée à la broche et une vérification du pas, du sens et du dégagement. La valeur en mm/min est informative, pas une consigne de filetage.</p>}<p>Pour une Vc constante en CNC, configurez une limite de broche sur la commande selon son manuel ; ce calculateur ne pilote ni ne bride la machine.</p></div></>}</section>
-    <details className="rounded-xl border border-border p-5"><summary className="cursor-pointer font-semibold">Comprendre les formules</summary><p className="mt-3 text-sm leading-relaxed text-muted-foreground">n théorique = 1 000 × Vc ÷ (π × D). Vc réelle = π × D × n retenue ÷ 1 000. Avance en mm/min = n retenue × avance en mm/tr. La vitesse retenue est arrondie à l’entier inférieur et limitée au plafond saisi.</p></details>
-    <CalculatorActions canExport={!!result} onReset={() => { setOperation("exterieur"); setMachine("conventionnel"); setDiameter("50"); setVc(""); setFeed(""); setMaxRpm(""); setChosenRpm(""); setSelection(null); setSourceVc(null) }} onExport={() => { if (!result) return; exportCsv("reglage-tournage.csv", [["Opération", operation, ""], ["Machine", machine, ""], ["Matière", selection ? rows[selection.row].material : "Saisie manuelle", ""], ["Diamètre", diameter, "mm"], ["Vc cible", vc, "m/min"], ["Avance par tour", feed, "mm/tr"], ["Limite de broche", maxRpm, "tr/min"], ["Vitesse choisie", chosenRpm, "tr/min"], ["Rotation théorique", result.theoretical, "tr/min"], ["Rotation retenue", result.actual, "tr/min"], ["Vc réelle", result.effectiveVc, "m/min"], ["Avance calculée", f ? turningFeed(result.actual, f) : "", "mm/min"]]) }} />
-  </div>
+  const origin = cut.custom
+    ? "Fiche outil renseignée par l’utilisateur"
+    : "Tableau de tournage fourni au manuel"
+  return (
+    <Workspace
+      prefix="turn"
+      sheet={
+        <SettingSheet
+          prefix="turn"
+          context={`${machine.type === "conventionnel" ? "Tour conventionnel" : "Tour CNC"} · ${operations[cut.op]}`}
+          plan={plan}
+          primaryLabel={machine.drive === "paliers" ? "Palier retenu sur votre plaque" : "Rotation retenue"}
+          metrics={[
+            { label: "Vc cible", value: unitValue(vc.value, "m/min") },
+            {
+              label: thread ? "Avance synchronisée" : "Avance par tour",
+              value: unitValue(perTurn, "mm/tr"),
+            },
+            { label: "Plafond connu", value: unitValue(plan.ceiling, "tr/min") },
+            {
+              label: "Vc à la rotation retenue",
+              value: unitValue(actualVc === null ? null : Number(actualVc.toFixed(2)), "m/min"),
+            },
+            ...(!thread
+              ? [
+                  {
+                    label: "Avance à cette rotation",
+                    value: unitValue(rate === null ? null : Number(rate.toFixed(3)), "mm/min"),
+                  },
+                ]
+              : []),
+          ]}
+          note={
+            thread
+              ? "Filetage : utilisez une avance synchronisée à la broche, jamais une avance en mm/min indépendante."
+              : "Sur le tour, repérez d’abord l’avance en mm/tr. Les mm/min correspondent uniquement à la rotation retenue."
+          }
+          onReset={() => {
+            setCut(initial)
+            setMachine(newMachine())
+          }}
+          onExport={() => {
+            if (plan.actual === null || perTurn === null || vc.value === null || d.value === null) return
+            exportCsv("fiche-tournage.csv", [
+              ["Procédé", operations[cut.op], ""],
+              ["Matière", material, ""],
+              ["Outil", toolName, ""],
+              ["Passe", thread ? "Filetage" : cut.pass, ""],
+              ["Source Vc", origin, ""],
+              ["Diamètre de coupe", d.value, "mm"],
+              ["Vc cible", vc.value, "m/min"],
+              [
+                "Source avance",
+                thread
+                  ? "Pas et départs du plan"
+                  : !cut.custom && ref.range
+                    ? "Plage du tableau d’atelier"
+                    : "Fiche outil",
+                "",
+              ],
+              ["Avance par tour", perTurn, "mm/tr"],
+              ...(thread
+                ? ([
+                    ["Pas", pitch.value!, "mm"],
+                    ["Départs", starts.value!, ""],
+                  ] as [string, number, string][])
+                : []),
+              ...machineCsv("turn", machine, plan),
+              ["Vc effective", actualVc!, "m/min"],
+              [
+                thread ? "Avance synchronisée : équivalent indicatif uniquement" : "Avance de travail",
+                rate!,
+                "mm/min",
+              ],
+              [
+                "Vérification",
+                "Confirmer nuance, outil, serrage et réglage avec le responsable avant la coupe.",
+                "",
+              ],
+            ])
+          }}
+        />
+      }
+      references={
+        <>
+          <TurnTable selected={cut.custom ? null : [cut.row, ref.column]} onPick={pickCell} />
+          <Fold title="Origine des valeurs et méthode">
+            <p>
+              <strong>Tableau du manuel :</strong> les Vc et les plages d’avance proviennent du document
+              d’atelier transmis, pas d’une homologation fabricant. Pour l’intérieur et le tronçonnage,
+              seule la Vc du tableau est divisée par deux, selon sa note. Cette réduction ne s’applique
+              jamais à une fiche outil saisie.
+            </p>
+            <p>
+              <SourceLink href={sources.turning}>Mitsubishi Materials · formules de tournage</SourceLink> :
+              la rotation théorique dépend de Vc et du diamètre. L’avance linéaire est le produit de la
+              rotation retenue et de l’avance par tour.
+              {theory !== null && ` Ici : ${fmt(theory, 2)} tr/min théoriques avant plafonds et paliers.`}
+            </p>
+            <p>
+              <SourceLink href={sources.lathe}>KNUTH · Basic 170 Super</SourceLink> : ce modèle
+              conventionnel est donné pour 70 à 2 000 tr/min. Les 1 200 tr/min sont le plafond choisi pour
+              cet atelier, pas une caractéristique de tous les tours.
+            </p>
+            <p>
+              <SourceLink href={sources.chuck}>Haas · sécurité du mandrin</SourceLink> : respecter sa
+              vitesse nominale ; l’effort de serrage diminue avec la rotation. Le calcul ne vérifie ni le
+              serrage réel ni l’équilibrage.
+            </p>
+          </Fold>
+        </>
+      }
+    >
+      <Step n="01" title="Décrire la coupe">
+        <FieldGrid>
+          <MachineChoice prefix="turn" value={machine} onChange={setMachine} />
+          <SelectField
+            id="turn-operation"
+            label="Opération"
+            value={cut.op}
+            onChange={(op) => changeReference({ op: op as Operation })}
+          >
+            {Object.entries(operations).map(([v, label]) => (
+              <option key={v} value={v}>
+                {label}
+              </option>
+            ))}
+          </SelectField>
+          <SelectField
+            id="turn-material"
+            label="Matière de la pièce"
+            value={String(cut.row)}
+            onChange={(v) => changeReference({ row: Number(v), custom: v === "-1" || cut.custom })}
+          >
+            {turningRows.map((r, i) => (
+              <option key={r.material} value={i}>
+                {r.material}
+              </option>
+            ))}
+            <option value="-1">Autre nuance identifiée · fiche outil</option>
+          </SelectField>
+          <SelectField
+            id="turn-tool"
+            label="Matière de l’outil"
+            value={cut.tool}
+            onChange={(tool) => changeReference({ tool: tool as Tool })}
+          >
+            <option value="hss">Acier rapide (HSS)</option>
+            <option value="carbure">Carbure</option>
+          </SelectField>
+          <NumberField
+            id="turn-d"
+            kind="diameter"
+            label="Diamètre usiné"
+            unit="mm"
+            value={cut.d}
+            onChange={(d) => patch({ d })}
+            hint="À rotation fixe, prenez le plus grand diamètre coupé pendant la passe, pas le rayon."
+          />
+          {!thread && (
+            <SelectField
+              id="turn-pass"
+              label="Type de passe"
+              value={cut.pass}
+              onChange={(pass) => changeReference({ pass: pass as Pass })}
+            >
+              <option value="finition">Finition · dernière passe</option>
+              <option value="ebauche">Ébauche · enlèvement de matière</option>
+            </SelectField>
+          )}
+        </FieldGrid>
+        <SelectField
+          id="turn-source"
+          label="D’où viennent les données de coupe ?"
+          value={cut.custom ? "custom" : "atelier"}
+          onChange={(v) => changeReference({ custom: v === "custom" })}
+        >
+          <option value="atelier" disabled={cut.row < 0}>
+            Tableau du manuel
+          </option>
+          <option value="custom">Ma fiche outil</option>
+        </SelectField>
+        {!cut.custom && (
+          <ReferenceLine>
+            <strong>
+              {vc.value === null ? "Vc non documentée" : `Vc proposée : ${fmt(vc.value)} m/min`}
+            </strong>
+            {ref.half && ref.base !== null
+              ? ` · moitié des ${fmt(ref.base)} m/min du tableau extérieur.`
+              : " · tableau de l’atelier."}
+            {ref.range &&
+              ` Avance : ${ref.range.map((v) => fmt(v)).join(" à ")} mm/tr. La borne basse est préremplie ; confirmez-la pour votre outil.`}
+            {!vc.value && " Passez à « Ma fiche outil » ; aucune valeur n’est supposée."}
+          </ReferenceLine>
+        )}
+        <FieldGrid>
+          {cut.custom && (
+            <NumberField
+              id="turn-vc"
+              kind="vc"
+              label="Vc de la fiche outil"
+              unit="m/min"
+              value={cut.vc}
+              onChange={(vc) => patch({ vc })}
+              hint="Valeur pour cette nuance et cette opération."
+            />
+          )}
+          {thread ? (
+            <>
+              <NumberField
+                id="turn-pitch"
+                kind="pitch"
+                label="Pas du filet"
+                unit="mm"
+                value={cut.pitch}
+                onChange={(pitch) => patch({ pitch })}
+                hint="Distance entre deux sommets voisins, lue sur le plan."
+              />
+              <NumberField
+                id="turn-starts"
+                kind="starts"
+                label="Nombre de départs"
+                unit="départs"
+                value={cut.starts}
+                onChange={(starts) => patch({ starts })}
+                hint="Un filet simple a un départ. L’avance par tour est le pas multiplié par le nombre de départs."
+              />
+            </>
+          ) : (
+            <NumberField
+              id="turn-feed"
+              kind="feed"
+              label="Avance par tour"
+              unit="mm/tr"
+              value={feedText}
+              onChange={(feed) => patch({ feed })}
+              issue={rangeError}
+              hint={
+                cut.custom || !ref.range
+                  ? "À lire sur la fiche de l’outil pour cette opération."
+                  : "Distance parcourue par l’outil en un tour de pièce."
+              }
+            />
+          )}
+        </FieldGrid>
+      </Step>
+      <MachineLimits prefix="turn" value={machine} onChange={setMachine} threading={thread} />
+      <Note>
+        {machine.type === "cnc"
+          ? "Ce calcul porte sur un diamètre donné. En vitesse de coupe constante, programmez aussi le plafond sur la commande selon sa notice. "
+          : ""}
+        Avant un premier usinage, faites contrôler le montage et les réglages par une personne qualifiée. Le
+        calculateur ne bride pas la machine.
+      </Note>
+    </Workspace>
+  )
 }

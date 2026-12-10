@@ -1,25 +1,325 @@
 "use client"
 
 import { useState } from "react"
-import { CalculatorActions, NumberField, Notice, Result, exportCsv, formatNumber } from "@/components/calculator-ui"
-import { positive, wheelRpm } from "@/lib/machining"
+import {
+  FieldGrid,
+  Fold,
+  Note,
+  NumberField,
+  ReferenceLine,
+  SelectField,
+  SettingSheet,
+  SourceLink,
+  Step,
+  Workspace,
+  exportCsv,
+  formatNumber as fmt,
+  type CsvRow,
+} from "@/components/calculator-ui"
+import {
+  readNumber,
+  resolveRotation,
+  spindleRpm,
+  turningFeed,
+  wheelRpm,
+  wheelSurface,
+  type Limit,
+} from "@/lib/machining"
+import { sources } from "@/lib/cutting-data"
 
+const initial = {
+  diameter: "",
+  speed: "",
+  wheel: "",
+  marked: "",
+  drive: "fixe",
+  machine: "",
+  chosen: "",
+  cylindrical: false,
+  workD: "",
+  workV: "",
+  workRpm: "",
+  traverse: "",
+}
 export function RectificationCalc() {
-  const [diameter, setDiameter] = useState(""), [speed, setSpeed] = useState(""), [wheelLimit, setWheelLimit] = useState(""), [machineLimit, setMachineLimit] = useState(""), [chosen, setChosen] = useState("")
-  const [workDiameter, setWorkDiameter] = useState(""), [workSpeed, setWorkSpeed] = useState(""), [traverse, setTraverse] = useState("")
-  const d = positive(diameter), v = positive(speed), wheelMax = positive(wheelLimit), machineMax = positive(machineLimit), requested = chosen.trim() ? positive(chosen) : undefined
-  const wd = positive(workDiameter), wv = positive(workSpeed), travel = positive(traverse)
-  const theoretical = d && v ? wheelRpm(v, d) : null
-  const ceiling = wheelMax && machineMax ? Math.min(wheelMax, machineMax) : null
-  const selected = theoretical && ceiling && (chosen.trim() === "" || requested) ? Math.floor(Math.min(requested ?? theoretical, ceiling)) : null
-  const workRpm = wd && wv ? 1000 * wv / (Math.PI * wd) : null
-  const traverseRate = workRpm && travel ? workRpm * travel : null
-  return <div className="flex flex-col gap-8">
-    <Notice><strong>Sécurité meule :</strong> ne dépassez jamais la vitesse maximale inscrite sur la meule ni celle de la machine. Vérifiez l’état, le montage, le carter et les instructions du fabricant. Ce calculateur ne contrôle pas physiquement la broche.</Notice>
-    <section className="flex flex-col gap-5"><div><p className="text-xs font-bold uppercase tracking-wider text-primary">1 · Préparer le réglage</p><h2 className="mt-2 text-2xl font-bold">Vitesse de la meule</h2><p className="mt-2 text-sm leading-relaxed text-muted-foreground">Saisissez le diamètre actuel et la vitesse périphérique recommandée par le fabricant pour votre application.</p></div><div className="grid gap-5 sm:grid-cols-2"><NumberField id="grind-d" label="Diamètre actuel de la meule" unit="mm" value={diameter} onChange={setDiameter} /><NumberField id="grind-vs" label="Vitesse périphérique souhaitée" unit="m/s" value={speed} onChange={setSpeed} /><NumberField id="grind-wheel-max" label="Vitesse maximale inscrite sur la meule" unit="tr/min" value={wheelLimit} onChange={setWheelLimit} /><NumberField id="grind-machine-max" label="Limite de la machine" unit="tr/min" value={machineLimit} onChange={setMachineLimit} /><NumberField id="grind-chosen" label="Vitesse choisie (facultatif)" unit="tr/min" value={chosen} onChange={setChosen} hint="Saisissez si nécessaire un palier réellement disponible." /></div></section>
-    <section className="flex flex-col gap-5"><div><h2 className="text-xl font-bold">Pièce et avance longitudinale</h2><p className="mt-2 text-sm leading-relaxed text-muted-foreground">Facultatif · rectification cylindrique uniquement. Renseignez les valeurs adaptées à votre machine et à votre meule.</p></div><div className="grid gap-5 sm:grid-cols-3"><NumberField id="grind-work-d" label="Diamètre de la pièce" unit="mm" value={workDiameter} onChange={setWorkDiameter} /><NumberField id="grind-work-v" label="Vitesse de la pièce" unit="m/min" value={workSpeed} onChange={setWorkSpeed} /><NumberField id="grind-traverse" label="Avance longitudinale" unit="mm/tr pièce" value={traverse} onChange={setTraverse} /></div></section>
-    <section aria-live="polite"><p className="text-xs font-bold uppercase tracking-wider text-primary">2 · Résultats</p><h2 className="mt-2 text-2xl font-bold">Contrôle de vitesse</h2>{theoretical && ceiling && selected && d ? <><div className="mt-5 grid gap-3 sm:grid-cols-3"><Result label="Rotation théorique meule" value={formatNumber(theoretical)} unit="tr/min" /><Result label="Plafond le plus bas" value={formatNumber(ceiling)} unit="tr/min" /><Result label="Rotation retenue meule" value={formatNumber(selected)} unit="tr/min" /><Result label="Rotation théorique pièce" value={workRpm ? formatNumber(workRpm, 1) : "—"} unit="tr/min" /><Result label="Avance longitudinale théorique" value={traverseRate ? formatNumber(traverseRate, 1) : "—"} unit="mm/min" /></div><p className="mt-4 text-sm leading-relaxed text-muted-foreground">Vitesse périphérique correspondante : {formatNumber(Math.PI * d * selected / 60000, 2)} m/s. Vérifiez qu’un réglage réellement disponible sur la machine ne dépasse aucune limite. L’avance longitudinale est calculée à partir de la rotation théorique de la pièce : adaptez-la à la vitesse effectivement réglée.</p>{(requested ?? theoretical) > ceiling && <p className="mt-2 text-sm font-semibold text-accent">La vitesse demandée dépasse une limite. Ne réglez pas la machine au-dessus du plafond ; vérifiez également que la vitesse réduite convient à la meule.</p>}{requested && requested > theoretical && <p className="mt-2 text-sm font-semibold text-accent">La vitesse choisie dépasse la vitesse correspondant à la vitesse périphérique souhaitée : vérifiez votre réglage.</p>}</> : <p className="mt-4 rounded-xl bg-secondary p-5 text-sm leading-relaxed text-secondary-foreground">Renseignez le diamètre, la vitesse périphérique et les deux limites avec des valeurs positives. La vitesse choisie doit également être positive si elle est renseignée.</p>}</section>
-    <details className="rounded-xl border border-border p-5"><summary className="cursor-pointer font-semibold">Comprendre les formules</summary><p className="mt-3 text-sm leading-relaxed text-muted-foreground">n meule = 60 000 × Vs ÷ (π × D), avec Vs en m/s et D en mm. La vitesse calculée est arrondie à l’entier inférieur et plafonnée à la plus basse des limites. En cylindrique, n pièce = 1 000 × V pièce ÷ (π × D pièce), puis avance longitudinale = n pièce × avance par tour de pièce.</p></details>
-    <CalculatorActions canExport={!!selected && !!theoretical && !!d} onReset={() => { setDiameter(""); setSpeed(""); setWheelLimit(""); setMachineLimit(""); setChosen(""); setWorkDiameter(""); setWorkSpeed(""); setTraverse("") }} onExport={() => { if (!selected || !theoretical || !d) return; exportCsv("reglage-rectification.csv", [["Diamètre meule", diameter, "mm"], ["Vitesse périphérique souhaitée", speed, "m/s"], ["Limite meule", wheelLimit, "tr/min"], ["Limite machine", machineLimit, "tr/min"], ["Vitesse choisie", chosen, "tr/min"], ["Rotation théorique meule", theoretical, "tr/min"], ["Rotation retenue meule", selected, "tr/min"], ["Vitesse périphérique réelle", Math.PI * d * selected / 60000, "m/s"], ["Diamètre pièce", workDiameter, "mm"], ["Vitesse pièce", workSpeed, "m/min"], ["Avance longitudinale", traverse, "mm/tr pièce"], ["Rotation théorique pièce", workRpm ?? "", "tr/min"], ["Avance longitudinale théorique", traverseRate ?? "", "mm/min"]]) }} />
-  </div>
+  const [form, setForm] = useState(initial)
+  const patch = (changes: Partial<typeof initial>) => setForm((current) => ({ ...current, ...changes }))
+  const fixed = form.drive === "fixe",
+    cyl = form.cylindrical
+  const d = readNumber(form.diameter, "diameter"),
+    vs = readNumber(form.speed, "surface"),
+    wheel = readNumber(form.wheel, "rpm"),
+    marked = readNumber(form.marked, "surface")
+  const machine = readNumber(form.machine, "rpm"),
+    chosen = readNumber(fixed ? form.machine : form.chosen, "rpm")
+  const wd = readNumber(cyl ? form.workD : "", "diameter"),
+    wv = readNumber(cyl ? form.workV : "", "vc"),
+    wr = readNumber(cyl ? form.workRpm : "", "rpm"),
+    travel = readNumber(cyl ? form.traverse : "", "traverse")
+  const theory = d.value && vs.value ? wheelRpm(vs.value, d.value) : null
+  const workTheory = wd.value && wv.value ? spindleRpm(wv.value, wd.value) : null
+  const workIssue =
+    workTheory !== null && wr.value !== null && wr.value > workTheory
+      ? "La rotation pièce renseignée dépasse la cible de la pièce."
+      : undefined
+  const speedIssue =
+    vs.value !== null && marked.value !== null && vs.value > marked.value
+      ? "La vitesse souhaitée dépasse le maximum marqué en m/s."
+      : undefined
+  const invalid = [d, vs, wheel, marked, machine, chosen, wd, wv, wr, travel].some(
+    (reading) => !!reading.error
+  )
+  const limits: Limit[] = [
+    { label: "marquage meule", rpm: wheel.value },
+    { label: fixed ? "broche fixe" : "broche", rpm: machine.value },
+  ]
+  if (marked.value && d.value)
+    limits.push({ label: "maximum périphérique marqué", rpm: Math.floor(wheelRpm(marked.value, d.value)) })
+  const missing =
+    !d.value || !vs.value
+      ? "Mesurez le diamètre actuel et relevez la vitesse de travail recommandée en m/s."
+      : !wheel.value
+        ? "Relevez le maximum en tr/min sur la meule ou sur sa fiche exacte. Ne le déduisez pas de l’usure."
+        : !machine.value
+          ? fixed
+            ? "Relevez la vitesse fixe réelle de la broche : elle ne peut pas être abaissée par le calcul."
+            : "Renseignez la limite de cette broche réglable."
+          : cyl && (!wd.value || !wv.value)
+            ? "Complétez diamètre et vitesse de coupe de la pièce, ou désactivez la partie cylindrique."
+            : cyl && !!wr.value !== !!travel.value
+              ? "Pour l’avance longitudinale, indiquez à la fois la rotation réelle de la pièce et l’avance par tour."
+              : undefined
+  const plan = resolveRotation({
+    theoretical: theory,
+    limits,
+    chosen: chosen.value,
+    error: invalid ? "Corrigez la valeur signalée avant de retenir une vitesse." : speedIssue || workIssue,
+    missing,
+  })
+  const surface = plan.actual && d.value ? wheelSurface(plan.actual, d.value) : null
+  const traverseRate = plan.actual && wr.value && travel.value ? turningFeed(wr.value, travel.value) : null
+  return (
+    <Workspace
+      prefix="grind"
+      sheet={
+        <SettingSheet
+          prefix="grind"
+          context={fixed ? "Rectification · broche fixe" : "Rectification · broche réglable"}
+          plan={plan}
+          primaryLabel={fixed ? "Vitesse fixe contrôlée" : "Rotation retenue de la meule"}
+          metrics={[
+            { label: "Cible périphérique", value: vs.value ? `${fmt(vs.value)} m/s` : "—" },
+            { label: "Maximum marqué", value: wheel.value ? `${fmt(wheel.value)} tr/min` : "À relever" },
+            {
+              label: "Vitesse périphérique obtenue",
+              value: surface === null ? "—" : `${fmt(surface, 2)} m/s`,
+            },
+            ...(cyl
+              ? [
+                  {
+                    label: "Pièce · rotation théorique",
+                    value: workTheory === null ? "—" : `${fmt(workTheory, 2)} tr/min`,
+                  },
+                  {
+                    label: "Avance longitudinale",
+                    value: traverseRate === null ? "—" : `${fmt(traverseRate, 3)} mm/min`,
+                  },
+                ]
+              : []),
+          ]}
+          note="Aucune vérification numérique ne valide l’état de la meule, ses flasques ou son carter. Faites contrôler le montage avant la mise en rotation."
+          onReset={() => setForm(initial)}
+          onExport={() => {
+            if (!plan.actual || surface === null) return
+            exportCsv("fiche-rectification.csv", [
+              ["Broche", fixed ? "Fixe" : "Réglable", ""],
+              ["Diamètre actuel meule", d.value!, "mm"],
+              ["Vitesse de travail souhaitée", vs.value!, "m/s"],
+              ["Maximum marqué sur la meule", wheel.value!, "tr/min"],
+              ["Maximum périphérique marqué", marked.value ?? "Non renseigné", "m/s"],
+              [fixed ? "Vitesse fixe vérifiée" : "Limite de la broche", machine.value!, "tr/min"],
+              ["Vitesse imposée", chosen.value ?? "", "tr/min"],
+              ["Plafond effectif", plan.ceiling!, "tr/min"],
+              ["Limite déterminante", plan.limiting, ""],
+              ["Rotation théorique", theory!, "tr/min"],
+              ["Rotation retenue", plan.actual, "tr/min"],
+              ["Vitesse périphérique obtenue", surface, "m/s"],
+              ...(cyl
+                ? ([
+                    ["Diamètre pièce", wd.value!, "mm"],
+                    ["Vitesse de coupe pièce", wv.value!, "m/min"],
+                    ["Rotation théorique pièce", workTheory!, "tr/min"],
+                    ["Rotation réelle pièce", wr.value ?? "", "tr/min"],
+                    ["Avance par tour pièce", travel.value ?? "", "mm/tr"],
+                    ["Avance longitudinale", traverseRate ?? "", "mm/min"],
+                  ] as CsvRow[])
+                : []),
+              ["Référence de sécurité", sources.wheel, ""],
+              [
+                "Vérification",
+                "Contrôler la vitesse réelle de broche et la compatibilité physique de la meule selon la notice.",
+                "",
+              ],
+            ])
+          }}
+        />
+      }
+      references={
+        <Fold title="Sources et méthode de rectification">
+          <p>
+            <SourceLink href={sources.wheel}>
+              OSHA · machines à meules abrasives, § 1910.215(d)(1)
+            </SourceLink>{" "}
+            : avant montage, contrôler que la vitesse réelle de broche ne dépasse pas celle marquée sur la
+            meule. La notice du fabricant et les règles locales restent applicables.
+          </p>
+          <p>
+            La vitesse périphérique est la circonférence parcourue à chaque tour multipliée par la rotation,
+            avec conversion des millimètres en mètres et des minutes en secondes.
+            {theory !== null && ` Cible théorique pour ce diamètre : ${fmt(theory, 2)} tr/min.`} L’usure ne
+            relève jamais la limite en tr/min inscrite sur la meule.
+          </p>
+        </Fold>
+      }
+    >
+      <Step n="01" title="Lire la fiche de la meule">
+        <ReferenceLine>
+          <strong>Deux unités à distinguer.</strong> Les m/s décrivent le déplacement du bord de la meule.
+          Les tr/min décrivent la rotation de la broche. Un maximum marqué n’est pas une vitesse de travail
+          recommandée.
+        </ReferenceLine>
+        <FieldGrid>
+          <NumberField
+            id="grind-d"
+            kind="diameter"
+            label="Diamètre actuel de la meule"
+            unit="mm"
+            value={form.diameter}
+            onChange={(diameter) => patch({ diameter })}
+            hint="Diamètre réel, après dressage ou usure."
+          />
+          <NumberField
+            id="grind-vs"
+            kind="surface"
+            label="Vitesse de travail souhaitée"
+            unit="m/s"
+            value={form.speed}
+            onChange={(speed) => patch({ speed })}
+            issue={speedIssue}
+            hint="Sur la fiche fabricant pour cette application."
+          />
+          <NumberField
+            id="grind-wheel-max"
+            kind="rpm"
+            label="Maximum marqué sur la meule"
+            unit="tr/min"
+            value={form.wheel}
+            onChange={(wheel) => patch({ wheel })}
+            hint="Si le marquage est illisible et la référence inconnue, ne montez pas la meule."
+          />
+          <NumberField
+            id="grind-marked"
+            kind="surface"
+            label="Maximum en m/s, si marqué"
+            unit="m/s"
+            value={form.marked}
+            onChange={(marked) => patch({ marked })}
+            hint="Recopiez aussi cette limite lorsqu’elle est indiquée."
+          />
+        </FieldGrid>
+      </Step>
+      <Step n="02" title="Contrôler la broche">
+        <SelectField
+          id="grind-drive"
+          label="Type de broche"
+          value={form.drive}
+          onChange={(drive) => patch({ drive, machine: "", chosen: "" })}
+        >
+          <option value="fixe">Vitesse fixe · non réglable</option>
+          <option value="variable">Vitesse réglable</option>
+        </SelectField>
+        <FieldGrid>
+          <NumberField
+            id="grind-machine-max"
+            kind="rpm"
+            label={fixed ? "Vitesse fixe vérifiée" : "Maximum de la broche"}
+            unit="tr/min"
+            value={form.machine}
+            onChange={(machine) => patch({ machine })}
+            hint={
+              fixed
+                ? "Recopiez la vitesse réelle vérifiée à vide, pas une vitesse souhaitée."
+                : "Maximum permis par le fabricant de la machine."
+            }
+          />
+          {!fixed && (
+            <NumberField
+              id="grind-chosen"
+              kind="rpm"
+              label="Vitesse imposée (facultatif)"
+              unit="tr/min"
+              value={form.chosen}
+              onChange={(chosen) => patch({ chosen })}
+              hint="Si la machine a des paliers, indiquez celui réellement disponible."
+            />
+          )}
+        </FieldGrid>
+      </Step>
+      <div>
+        <label className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold">
+          <input
+            id="grind-cyl"
+            type="checkbox"
+            className="size-4 accent-ink"
+            checked={cyl}
+            onChange={(e) => patch({ cylindrical: e.target.checked })}
+          />
+          Ajouter la rotation de la pièce (cylindrique)
+        </label>
+        {cyl && (
+          <div className="mt-3 flex flex-col gap-3">
+            <Note>
+              Ces valeurs concernent la pièce, pas la meule. Vérifiez séparément son serrage et ses limites.
+              L’avance longitudinale n’est donnée que pour la rotation pièce réellement réglée.
+            </Note>
+            <FieldGrid>
+              <NumberField
+                id="grind-work-d"
+                kind="diameter"
+                label="Diamètre de la pièce"
+                unit="mm"
+                value={form.workD}
+                onChange={(workD) => patch({ workD })}
+              />
+              <NumberField
+                id="grind-work-v"
+                kind="vc"
+                label="Vitesse de coupe de la pièce"
+                unit="m/min"
+                value={form.workV}
+                onChange={(workV) => patch({ workV })}
+              />
+              <NumberField
+                id="grind-work-rpm"
+                kind="rpm"
+                label="Rotation réelle pièce (facultatif)"
+                unit="tr/min"
+                value={form.workRpm}
+                onChange={(workRpm) => patch({ workRpm })}
+                issue={workIssue}
+              />
+              <NumberField
+                id="grind-traverse"
+                kind="traverse"
+                label="Avance longitudinale par tour"
+                unit="mm/tr pièce"
+                value={form.traverse}
+                onChange={(traverse) => patch({ traverse })}
+              />
+            </FieldGrid>
+          </div>
+        )}
+      </div>
+    </Workspace>
+  )
 }

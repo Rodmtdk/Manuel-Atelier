@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { Wrench, Settings, Disc } from "lucide-react"
 import { FraisageCalc } from "@/components/calc-fraisage"
 import { TournageCalc } from "@/components/calc-tournage"
@@ -16,5 +16,66 @@ type TabId = (typeof tabs)[number]["id"]
 
 export function CalculatorTabs() {
   const [activeTab, setActiveTab] = useState<TabId>("tournage")
-  return <div><div className="mb-8 flex gap-1 rounded-xl border border-border bg-card p-1 shadow-sm" aria-label="Choisir un procédé">{tabs.map((tab) => <button key={tab.id} type="button" onClick={() => setActiveTab(tab.id)} aria-pressed={activeTab === tab.id} className={`flex min-w-0 flex-1 items-center justify-center gap-2 rounded-lg px-1 py-4 text-xs font-bold transition-colors sm:px-4 sm:text-sm ${activeTab === tab.id ? "bg-ink text-paper" : "text-muted-foreground hover:bg-secondary hover:text-foreground"}`}><tab.icon className="h-4 w-4" aria-hidden="true" />{tab.label}</button>)}</div>{activeTab === "tournage" && <TournageCalc />}{activeTab === "fraisage" && <FraisageCalc />}{activeTab === "rectification" && <RectificationCalc />}</div>
+  const buttons = useRef<(HTMLButtonElement | null)[]>([])
+  return (
+    <div>
+      <div className="mb-5 flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-border pb-4">
+        <span className="manual-label text-muted-foreground">Procédé</span>
+        <div role="tablist" aria-label="Choisir un procédé" className="flex min-w-0 flex-wrap gap-1">
+          {tabs.map((tab, i) => (
+            <button
+              key={tab.id}
+              ref={(el) => {
+                buttons.current[i] = el
+              }}
+              id={`tab-${tab.id}`}
+              type="button"
+              role="tab"
+              aria-selected={activeTab === tab.id}
+              aria-controls={`panel-${tab.id}`}
+              tabIndex={activeTab === tab.id ? 0 : -1}
+              onClick={() => setActiveTab(tab.id)}
+              onKeyDown={(event) => {
+                const next =
+                  event.key === "ArrowRight"
+                    ? (i + 1) % tabs.length
+                    : event.key === "ArrowLeft"
+                      ? (i + tabs.length - 1) % tabs.length
+                      : event.key === "Home"
+                        ? 0
+                        : event.key === "End"
+                          ? tabs.length - 1
+                          : null
+                if (next === null) return
+                event.preventDefault()
+                setActiveTab(tabs[next].id)
+                buttons.current[next]?.focus()
+              }}
+              className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-3 text-sm font-semibold sm:px-4 ${activeTab === tab.id ? "bg-ink text-paper" : "text-muted-foreground hover:bg-ink/5 hover:text-ink"}`}
+            >
+              <tab.icon className="hidden size-4 sm:block" aria-hidden="true" />
+              {tab.label}
+            </button>
+          ))}
+        </div>
+      </div>
+      {tabs.map((t) => (
+        <div
+          key={t.id}
+          id={`panel-${t.id}`}
+          role="tabpanel"
+          aria-labelledby={`tab-${t.id}`}
+          hidden={activeTab !== t.id}
+        >
+          {t.id === "tournage" ? (
+            <TournageCalc />
+          ) : t.id === "fraisage" ? (
+            <FraisageCalc />
+          ) : (
+            <RectificationCalc />
+          )}
+        </div>
+      ))}
+    </div>
+  )
 }
