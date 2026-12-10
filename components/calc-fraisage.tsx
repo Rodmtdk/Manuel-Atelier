@@ -26,13 +26,10 @@ import {
   readNumber,
   spindleRpm,
 } from "@/lib/machining"
-import { hssExample, sources, ygDiameters, ygGroups, ygReference, type YgGroup } from "@/lib/cutting-data"
+import { hssExample, sources } from "@/lib/cutting-data"
 
 const initial = {
-  source: "yg",
-  group: "p14" as YgGroup,
-  size: "10",
-  op: "flanc",
+  source: "custom",
   d: "",
   z: "",
   vc: "",
@@ -49,17 +46,13 @@ export function FraisageCalc() {
     patch({ ...changes, flow: false, ap: "", ae: "" })
     setMachine((m) => ({ ...m, mounting: "", chosen: "" }))
   }
-  const catalog = cut.source === "yg",
-    school = cut.source === "hss",
-    manual = !school && !catalog
-  const yg = catalog ? ygReference(Number(cut.size), cut.group, cut.op === "rainure") : null
-  const preset = school ? hssExample : yg
-  const d = readNumber(manual ? cut.d : String(preset?.d ?? ""), "diameter"),
-    z = readNumber(manual ? cut.z : String(preset?.z ?? ""), "teeth")
-  const vc = readNumber(manual ? cut.vc : String(preset?.vc ?? ""), "vc"),
-    fz = readNumber(manual ? cut.fz : String(preset?.fz ?? ""), "chip")
-  const ap = readNumber(cut.flow ? String(yg?.ap ?? cut.ap) : "", "length"),
-    ae = readNumber(cut.flow ? String(yg?.ae ?? cut.ae) : "", "length")
+  const school = cut.source === "hss"
+  const d = readNumber(school ? String(hssExample.d) : cut.d, "diameter"),
+    z = readNumber(school ? String(hssExample.z) : cut.z, "teeth")
+  const vc = readNumber(school ? String(hssExample.vc) : cut.vc, "vc"),
+    fz = readNumber(school ? String(hssExample.fz) : cut.fz, "chip")
+  const ap = readNumber(cut.flow ? cut.ap : "", "length"),
+    ae = readNumber(cut.flow ? cut.ae : "", "length")
   const radialError =
     ae.value && d.value && ae.value > d.value
       ? "La largeur engagée ne peut pas dépasser le diamètre de cette fraise cylindrique."
@@ -82,16 +75,8 @@ export function FraisageCalc() {
   const vf = plan.actual && z.value && fz.value ? millingFeed(plan.actual, z.value, fz.value) : null
   const effective = plan.actual && d.value ? cuttingSpeed(plan.actual, d.value) : null
   const q = vf && ae.value && ap.value ? millingRemoval(ap.value, ae.value, vf) : null
-  const origin = catalog
-    ? "YG-1 GML11 · YE-SA26, page 6"
-    : school
-      ? "Exemple pédagogique HSS · cours LBCC"
-      : "Fiche du fabricant renseignée par l’utilisateur"
-  const context = catalog
-    ? `YG-1 GML11 · Ø ${cut.size} mm · ${cut.op === "flanc" ? "flanc" : "rainure"}`
-    : school
-      ? "Exemple de cours · HSS 2 dents"
-      : "Fraise cylindrique · fiche personnelle"
+  const origin = school ? "Exemple pédagogique HSS · cours LBCC" : "Fiche de la fraise au poste"
+  const context = school ? "Exemple de cours · HSS 2 dents" : "Fraise cylindrique · fiche fabricant"
   return (
     <Workspace
       prefix="mill"
@@ -138,13 +123,8 @@ export function FraisageCalc() {
               return
             exportCsv("fiche-fraisage.csv", [
               ["Source", origin, ""],
-              ["Référence", catalog ? sources.yg : school ? sources.hss : "Fiche de l’outil au poste", ""],
-              [
-                "Matière",
-                catalog ? ygGroups[cut.group] : school ? "Acier doux" : "Selon la fiche de l’outil",
-                "",
-              ],
-              ["Opération", catalog ? cut.op : "Selon la fiche", ""],
+              ...(school ? [["Référence du cours", sources.hss, ""] as CsvRow] : []),
+              ["Matière", school ? "Acier doux (exemple)" : "Selon la fiche de la fraise", ""],
               ["Diamètre", d.value, "mm"],
               ["Dents effectives", z.value, ""],
               ["Vc cible", vc.value, "m/min"],
@@ -152,13 +132,13 @@ export function FraisageCalc() {
               ...machineCsv("mill", machine, plan),
               ["Vc effective", effective, "m/min"],
               ["Avance de table", vf, "mm/min"],
-              ...(yg || q !== null
+              ...(q !== null && ap.value !== null && ae.value !== null
                 ? ([
-                    ["Engagement axial", yg?.ap ?? ap.value!, "mm"],
-                    ["Engagement radial", yg?.ae ?? ae.value!, "mm"],
+                    ["Engagement axial", ap.value, "mm"],
+                    ["Engagement radial", ae.value, "mm"],
+                    ["Débit estimé", q, "cm³/min"],
                   ] as CsvRow[])
                 : []),
-              ...(q !== null ? [["Débit estimé", q, "cm³/min"] as CsvRow] : []),
               ["Vérification", "Confirmer outil, matière, engagement, puissance et serrage au poste.", ""],
             ])
           }}
@@ -166,11 +146,6 @@ export function FraisageCalc() {
       }
       references={
         <Fold title="Sources et méthode de fraisage">
-          <p>
-            <SourceLink href={sources.yg}>YG-1 · S-MAXX Mills, catalogue YE-SA26, p. 6 (PDF)</SourceLink>.
-            Les Vc et avances par dent sont celles de la GML11 à quatre dents, pour les diamètres, groupes
-            de matière et engagements proposés. Pas d’interpolation ni de transposition à d’autres fraises.
-          </p>
           <p>
             <SourceLink href={sources.hss}>
               Linn-Benton Community College · Speeds, Feeds, and Tapping
@@ -197,71 +172,21 @@ export function FraisageCalc() {
             value={cut.source}
             onChange={(source) => changeTool({ source })}
           >
-            <option value="yg">YG-1 GML11 · carbure 4 dents</option>
-            <option value="hss">Exemple HSS · acier doux</option>
             <option value="custom">Ma fraise · fiche fabricant</option>
+            <option value="hss">Exemple pédagogique · fraise HSS</option>
           </SelectField>
         </FieldGrid>
-        {catalog && (
-          <>
-            <FieldGrid>
-              <SelectField
-                id="mill-material"
-                label="Matière et groupe YG-1"
-                value={cut.group}
-                onChange={(group) => changeTool({ group: group as YgGroup })}
-              >
-                {Object.entries(ygGroups).map(([v, label]) => (
-                  <option key={v} value={v}>
-                    {label}
-                  </option>
-                ))}
-              </SelectField>
-              <SelectField
-                id="mill-size"
-                label="Diamètre de la fraise"
-                value={cut.size}
-                onChange={(size) => changeTool({ size })}
-              >
-                {ygDiameters.map((size) => (
-                  <option key={size} value={size}>
-                    {size} mm
-                  </option>
-                ))}
-              </SelectField>
-            </FieldGrid>
-            <SelectField
-              id="mill-operation"
-              label="Opération du catalogue"
-              value={cut.op}
-              onChange={(op) => changeTool({ op })}
-            >
-              <option value="flanc">Usinage de flanc · côté de la fraise</option>
-              <option value="rainure">Rainurage · pleine largeur</option>
-            </SelectField>
-            <Note>
-              Ce profil correspond à la GML11 et au groupe de matière indiqué dans le{" "}
-              <SourceLink href={sources.yg}>guide YG-1, p. 2 et 6</SourceLink>. Si la fraise, la nuance ou
-              l’engagement diffère, choisissez « Ma fraise · fiche fabricant ».
-            </Note>
-          </>
-        )}
-        {preset && (
+        {school ? (
           <ReferenceLine>
-            <strong>{catalog ? "Données YG-1" : "Exemple du cours LBCC"}</strong>
-            {` · Ø ${fmt(preset.d)} mm · ${preset.z} dents. Vc : ${fmt(preset.vc)} m/min ; avance : ${fmt(preset.fz, 4)} mm/dent.`}
-            {yg &&
-              ` Conditions du catalogue : profondeur ${fmt(yg.ap)} mm et largeur ${fmt(yg.ae)} mm. Ce ne sont pas des passes à imposer à votre machine.`}
-            {school &&
-              " Fraise en acier rapide de 3/8 de pouce dans l’acier doux ; ne pas extrapoler à un autre diamètre."}
+            <strong>Exemple du cours LBCC</strong>
+            {` · Fraise HSS Ø ${fmt(hssExample.d)} mm, ${hssExample.z} dents, dans l’acier doux. Vc : ${fmt(hssExample.vc)} m/min ; avance : ${fmt(hssExample.fz, 4)} mm/dent.`}
           </ReferenceLine>
-        )}
-        {manual && (
+        ) : (
           <>
             <Note>
-              Pour une fraise cylindrique à bout plat : utilisez les valeurs du fabricant pour la matière,
-              le diamètre et l’engagement réels. Ce mode ne calcule pas le diamètre effectif d’une fraise
-              boule.
+              Le <SourceLink href={sources.turningChart}>tableau d’atelier</SourceLink> concerne le tour :
+              ses avances sont en mm/tr. Pour une fraise cylindrique à bout plat, relevez sur sa fiche la
+              Vc et l’avance par dent (mm/dent) pour la matière et l’engagement prévus.
             </Note>
             <FieldGrid>
               <NumberField
@@ -309,33 +234,27 @@ export function FraisageCalc() {
           />
           Estimer aussi le débit de copeaux
         </label>
-        {cut.flow &&
-          (yg ? (
-            <Note>
-              Le débit emploie les deux engagements du catalogue et l’avance de table recalculée. Il ne
-              vérifie pas la puissance de la machine.
-            </Note>
-          ) : (
-            <FieldGrid>
-              <NumberField
-                id="mill-ap"
-                kind="length"
-                label="Profondeur axiale"
-                unit="mm"
-                value={cut.ap}
-                onChange={(ap) => patch({ ap })}
-              />
-              <NumberField
-                id="mill-ae"
-                kind="length"
-                label="Largeur engagée"
-                unit="mm"
-                value={cut.ae}
-                onChange={(ae) => patch({ ae })}
-                issue={radialError}
-              />
-            </FieldGrid>
-          ))}
+        {cut.flow && (
+          <FieldGrid>
+            <NumberField
+              id="mill-ap"
+              kind="length"
+              label="Profondeur axiale"
+              unit="mm"
+              value={cut.ap}
+              onChange={(ap) => patch({ ap })}
+            />
+            <NumberField
+              id="mill-ae"
+              kind="length"
+              label="Largeur engagée"
+              unit="mm"
+              value={cut.ae}
+              onChange={(ae) => patch({ ae })}
+              issue={radialError}
+            />
+          </FieldGrid>
+        )}
       </Step>
       <MachineLimits prefix="mill" value={machine} onChange={setMachine} />
       <Note>

@@ -15,7 +15,7 @@ import {
   wheelRpm,
   wheelSurface,
 } from "../lib/machining.ts"
-import { hssExample, turningReference, ygReference } from "../lib/cutting-data.ts"
+import { hssExample, turningReference, turningRows } from "../lib/cutting-data.ts"
 
 const continuous = { ...newMachine(), drive: "continu", max: "2000", mounting: "1600" }
 const theory = spindleRpm(200, 20)
@@ -101,38 +101,69 @@ test("la vitesse imposée n’est jamais corrigée silencieusement et le minimum
   assert.equal(newMachine("cnc").mounting, "")
 })
 
-test("le document de tournage garde ses cases inconnues et ses opérations distinctes", () => {
-  assert.equal(turningReference(4, "hss", "finition", "exterieur").vc, null)
-  assert.equal(turningReference(-1, "carbure", "finition", "exterieur").vc, null)
-  assert.deepEqual(turningReference(0, "hss", "finition", "exterieur").range, [0.05, 0.1])
-  for (const op of ["interieur", "tronconnage"]) {
-    const r = turningReference(0, "hss", "finition", op)
-    assert.equal(r.vc, 25)
-    assert.equal(r.range, undefined)
+test("les six colonnes du tableau d’atelier alimentent les onze matières dans l’ordre de la photo", () => {
+  const expected = [
+    [50, 40, 250, 200, 35, 120], [30, 20, 150, 130, 20, 80],
+    [20, 15, 120, 100, 15, 60], [30, 20, 150, 120, 20, 75],
+    [25, 20, 150, 130, 20, 90], [40, 30, 80, 60, 20, 30],
+    [30, 25, 100, 80, 15, 40], [55, 45, 90, 70, 25, 40],
+    [250, 200, 550, 400, 150, 230], [120, 80, 250, 200, 90, 110],
+    [80, 40, 120, 100, 45, 60],
+  ]
+  assert.equal(turningRows.length, expected.length)
+  expected.forEach((speeds, row) => {
+    assert.deepEqual([
+      turningReference(row, "hss", "basse", "exterieur").vc,
+      turningReference(row, "hss", "haute", "exterieur").vc,
+      turningReference(row, "carbure", "basse", "exterieur").vc,
+      turningReference(row, "carbure", "haute", "exterieur").vc,
+      turningReference(row, "hss", "basse", "filetage").vc,
+      turningReference(row, "carbure", "haute", "filetage").vc,
+    ], speeds, turningRows[row].material)
+  })
+  assert.equal(turningReference(-1, "carbure", "basse", "exterieur").vc, null)
+})
+
+test("plages d’avance extérieure ; seule la Vc est divisée par deux en intérieur et en tronçonnage", () => {
+  for (const [tool, band, range] of [
+    ["hss", "basse", [0.05, 0.1]], ["hss", "haute", [0.1, 0.2]],
+    ["carbure", "basse", [0.05, 0.2]], ["carbure", "haute", [0.2, 0.3]],
+  ]) {
+    for (const row of turningRows.keys()) {
+      const exterior = turningReference(row, tool, band, "exterieur")
+      assert.deepEqual(exterior.range, range)
+      for (const op of ["interieur", "tronconnage"]) {
+        const ref = turningReference(row, tool, band, op)
+        assert.equal(ref.base, exterior.vc)
+        assert.equal(ref.vc, exterior.vc / 2)
+        assert.equal(ref.range, undefined)
+      }
+    }
   }
-  assert.equal(turningReference(0, "hss", "finition", "filetage").vc, 35)
+})
+
+test("le filetage a sa propre Vc et son avance synchronisée, pas une plage d’avance extérieure", () => {
+  const ref = turningReference(0, "carbure", "basse", "filetage")
+  assert.deepEqual(ref, { column: 5, base: 120, vc: 120, half: false, range: undefined })
+  assert.equal(threadLead(1.5, 1), 1.5)
   assert.equal(threadLead(1.5, 2), 3)
   assert.equal(turningFeed(315, threadLead(1.5, 2)), 945)
 })
 
-test("données de fraisage propres à l’outil, au matériau, au diamètre et à l’engagement", () => {
-  assert.deepEqual(ygReference(10, "p14", true), { d: 10, z: 4, vc: 168, fz: 0.049, ae: 10, ap: 8 })
-  assert.equal(ygReference(10, "p5", false).vc, 117)
-  assert.equal(ygReference(6, "p67", false).fz, 0.021)
-  assert.equal(ygReference(6, "p89", true).vc, 107)
-  assert.equal(ygReference(9, "p14", true), null)
-  assert.equal(ygReference(10, "inox inconnu", true), null)
+test("le fraisage utilise les données de la fraise et la rotation retenue", () => {
   assert.equal(hssExample.d, 9.525)
   assert.equal(hssExample.fz, 0.0508)
   const hss = machineRotation("mill", continuous, spindleRpm(hssExample.vc, hssExample.d))
   assert.equal(hss.actual, 916)
   const p = machineRotation(
     "mill",
-    { ...continuous, drive: "paliers", steps: "1000 ; 1800" },
-    spindleRpm(168, 10)
+    { ...continuous, drive: "paliers", steps: "600 ; 1200 ; 1800" },
+    spindleRpm(100, 20)
   )
-  assert.equal(millingFeed(p.actual, 4, 0.049), 196)
-  assert.equal(millingRemoval(8, 10, 196), 15.68)
+  assert.equal(p.actual, 1200)
+  const vf = millingFeed(p.actual, 3, 0.04)
+  assert.equal(vf, 144)
+  assert.equal(millingRemoval(2, 8, vf), 2.304)
 })
 
 test("meule fixe en survitesse : blocage, jamais une rotation fictive inférieure", () => {
