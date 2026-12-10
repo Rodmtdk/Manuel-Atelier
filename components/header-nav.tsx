@@ -224,7 +224,7 @@ export function HeaderNav() {
     <>
       {/* Header fixe */}
       <header className="fixed top-0 left-0 right-0 z-header h-16 border-b border-ink/10 bg-paper/95 text-ink backdrop-blur-md">
-        <div className="mx-auto flex h-full max-w-7xl items-center justify-between gap-4 px-5 lg:px-8">
+        <div className="mx-auto flex h-full max-w-7xl items-center justify-between gap-2 px-3 sm:gap-4 sm:px-5 lg:px-8">
           {/* Logo */}
           <Link href="/" className="flex items-center gap-3 text-ink" aria-label="Manuel d’Atelier, accueil">
             <span className="flex h-9 w-9 items-center justify-center rounded-md bg-ink text-sm font-bold text-paper" aria-hidden="true">M<span className="text-highlight">.</span></span>
