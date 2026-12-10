@@ -80,13 +80,13 @@ export default function TournageCncPage() {
     <>
       <PageHeader
         badge="Tournage CNC"
-        title="Tournage a Commande Numerique"
-        subtitle="Procede automatise pour produire des pieces cylindriques avec une precision et une repetabilite exceptionnelles."
+        title="Tournage à commande numérique"
+        subtitle="Montage, outils et programmation pour l’usinage de pièces de révolution sur un tour CNC."
         backgroundImage="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/tournage-cnc-bHB1tYlh0iLkVkt0Yih2NFjNnnOD4n.jpg"
       />
 
       <TableOfContents items={tocItems} />
-      <div className="mx-auto max-w-6xl px-4 lg:px-8">
+      <div className="guide-container guide-body">
         {/* Visual hero */}
         <ContentSection title="Le Tournage CNC en Images" id="images">
           <div className="grid gap-4 sm:grid-cols-2">
@@ -130,14 +130,9 @@ export default function TournageCncPage() {
         />
 
         {/* Tourelle porte-outils */}
-        <ContentSection title="La Tourelle Porte-Outils">
-          <div className="grid gap-4 sm:grid-cols-2">
-            <ImageShowcase
-              src="/images/tournage-cnc-turret.jpg"
-              alt="Tourelle porte-outils d'un tour CNC avec plusieurs outils de coupe montes"
-              caption="Tourelle multi-postes - changement d'outil automatique en moins de 2 secondes"
-            />
-            <div className="flex flex-col gap-4">
+        <ContentSection title="La tourelle porte-outils">
+          <div>
+            <div className="grid gap-4 sm:grid-cols-2">
               <div className="rounded-xl border border-border bg-card p-6">
                 <h3 className="mb-3 font-semibold text-foreground">Role de la tourelle</h3>
                 <p className="text-sm leading-relaxed text-muted-foreground">

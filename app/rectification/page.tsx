@@ -219,11 +219,11 @@ export default function RectificationPage() {
         badge="Rectification"
         title="Rectification - Usinage de Précision"
         subtitle="Procédé d'usinage par abrasion permettant d'atteindre des tolérances de l'ordre du micromètre et des états de surface exceptionnels. Guide complet des techniques, abrasifs et paramètres."
-        backgroundImage="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/rectification-B2JCTjKvrTDXxkArwiNcJCkij9deYA.jpeg"
+        backgroundImage="/documents/rectification.jpeg"
       />
 
       <TableOfContents items={tocItems} />
-      <div className="mx-auto max-w-6xl px-4 lg:px-8">
+      <div className="guide-container guide-body">
         {/* Introduction */}
         <ContentSection title="Présentation" id="presentation">
           <div className="rounded-xl border border-border bg-card p-6">
@@ -263,7 +263,7 @@ export default function RectificationPage() {
         <ContentSection title="La Rectification en Images" id="images">
           <div className="grid gap-4 sm:grid-cols-2">
             <ImageShowcase
-              src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/rectification-B2JCTjKvrTDXxkArwiNcJCkij9deYA.jpeg"
+              src="/documents/rectification.jpeg"
               alt="Dressage de face d'un cylindre en rectification"
               caption="Dressage de face d'un cylindre"
               priority

@@ -164,7 +164,7 @@ export default function DemarragePage() {
         backgroundImage="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/outils.jpg-bZqaPg57JOVBcIk9ZYxNpQkHNaPTSO.webp"
       />
 
-      <div className="mx-auto max-w-6xl px-4 lg:px-8">
+      <div className="guide-container guide-body">
         {/* Steps */}
         <ContentSection title="Étapes Générales">
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -258,7 +258,7 @@ export default function DemarragePage() {
         />
 
         {/* Metrologie detail */}
-        <ContentSection title="Métrologie en Détail">
+        <ContentSection title="Métrologie en détail" id="metrologie">
           <div className="rounded-xl border border-border bg-card p-6">
             <h3 className="mb-3 font-semibold text-foreground">Pourquoi la métrologie ?</h3>
             <p className="mb-4 text-sm leading-relaxed text-muted-foreground">

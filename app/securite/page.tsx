@@ -50,7 +50,7 @@ export default function SecuritePage() {
       />
 
       <TableOfContents items={tocItems} />
-      <div className="mx-auto max-w-6xl px-4 lg:px-8">
+      <div className="guide-container guide-body">
         {/* Alert banner */}
         <div className="my-8 flex items-start gap-4 rounded-xl border border-destructive/30 bg-destructive/5 p-6">
           <AlertTriangle className="mt-0.5 h-6 w-6 shrink-0 text-destructive" />

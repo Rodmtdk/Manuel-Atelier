@@ -75,22 +75,11 @@ export function SectionBanner({
   className,
 }: SectionBannerProps) {
   return (
-    <figure className={cn("group relative my-8 overflow-hidden rounded-2xl", className)}>
-      <div className="relative h-[200px] w-full overflow-hidden md:h-[300px]">
-        <Image
-          src={src}
-          alt={alt}
-          fill
-          className="object-cover transition-transform duration-700 group-hover:scale-105"
-          sizes="(max-width: 1200px) 100vw, 1200px"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-background/80 via-transparent to-transparent" />
+    <figure className={cn("my-8", className)}>
+      <div className="relative h-52 w-full overflow-hidden rounded-sm bg-paper text-ink md:h-72">
+        <Image src={src} alt={alt} fill className="object-contain" sizes="(max-width: 1152px) 100vw, 1088px" />
       </div>
-      {caption && (
-        <figcaption className="absolute bottom-0 left-0 right-0 px-6 pb-4 text-sm font-medium text-foreground/90">
-          {caption}
-        </figcaption>
-      )}
+      {caption && <figcaption className="border-b border-border py-3 text-sm leading-relaxed text-muted-foreground">{caption}</figcaption>}
     </figure>
   )
 }

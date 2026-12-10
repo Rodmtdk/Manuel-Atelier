@@ -1,88 +1,26 @@
 import Link from "next/link"
-import { Wrench } from "lucide-react"
-
-const sections = [
-  {
-    title: "Fraisage",
-    links: [
-      { label: "Conventionnel", href: "/fraisage/conventionnel" },
-      { label: "CNC", href: "/fraisage/cnc" },
-    ],
-  },
-  {
-    title: "Tournage",
-    links: [
-      { label: "Conventionnel", href: "/tournage/conventionnel" },
-      { label: "CNC", href: "/tournage/cnc" },
-    ],
-  },
-  {
-    title: "Outils",
-    links: [
-      { label: "Démarrage", href: "/demarrage" },
-      { label: "Calculateur", href: "/calculateur" },
-      { label: "Rectification", href: "/rectification" },
-      { label: "CAO/FAO", href: "/cao-fao" },
-      { label: "RDM", href: "/rdm" },
-      { label: "Soudure", href: "/soudure" },
-      { label: "Matériaux", href: "/materiaux" },
-      { label: "Sécurité", href: "/securite" },
-    ],
-  },
-]
+import { ArrowUp } from "lucide-react"
+import { linksForSection, manualSections } from "@/lib/manual-sections"
 
 export function Footer() {
   return (
-    <footer className="border-t border-border bg-secondary/50">
-      <div className="mx-auto max-w-7xl px-4 py-12 lg:px-8">
-        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-          {/* Brand */}
-          <div>
-            <Link href="/" className="group inline-flex items-center gap-2">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary transition-all duration-200 group-hover:scale-105 group-hover:shadow-lg group-hover:shadow-primary/20">
-                <Wrench className="h-4 w-4 text-primary-foreground" />
-              </div>
-              <span className="font-bold text-foreground transition-colors duration-200 group-hover:text-primary">
-                Manuel d&apos;Atelier
-              </span>
-            </Link>
-            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-              Encyclopédie complète d&apos;usinage et de rectification. Toutes les
-              compétences pour maîtriser l&apos;atelier.
-            </p>
+    <footer className="manual-footer bg-ink text-paper">
+      <div className="manual-container py-12 sm:py-16">
+        <div className="grid gap-8 sm:grid-cols-3 lg:grid-cols-[1.3fr_1fr_1fr_1fr]">
+          <div className="sm:col-span-3 lg:col-span-1">
+            <Link href="/" className="inline-flex min-h-11 items-center" aria-label="Manuel d’Atelier, accueil"><span className="atelier-wordmark">Atelier</span></Link>
+            <p className="mt-2 text-sm leading-relaxed text-paper/75">Manuel d’usinage</p>
           </div>
-
-          {/* Navigation sections */}
-          {sections.map((section) => (
-            <div key={section.title}>
-              <h3 className="mb-3 text-sm font-semibold text-foreground">
-                {section.title}
-              </h3>
-              <ul className="flex flex-col gap-2">
-                {section.links.map((link) => (
-                  <li key={link.href}>
-                    <Link
-                      href={link.href}
-                      className="group inline-flex items-center text-sm text-muted-foreground transition-all duration-200 hover:text-primary hover:translate-x-0.5"
-                    >
-                      <span className="mr-1.5 h-px w-0 bg-primary transition-all duration-200 group-hover:w-2" />
-                      {link.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
+          {manualSections.map((section) => (
+            <nav key={section.id} aria-label={`${section.label} — pied de page`}>
+              <h2 className="manual-label mb-3 text-paper/65">{section.label}</h2>
+              <ul>{linksForSection(section).map((link) => <li key={link.href}><Link href={link.href} className="inline-block py-1.5 text-sm text-paper/90 underline-offset-4 hover:underline">{link.label}</Link></li>)}</ul>
+            </nav>
           ))}
         </div>
-
-        {/* Copyright */}
-        <div className="mt-10 flex flex-col items-center justify-between gap-4 border-t border-border pt-6 sm:flex-row">
-          <p className="text-sm text-muted-foreground">
-            &copy; {new Date().getFullYear()} Manuel d&apos;Atelier
-          </p>
-          <p className="text-xs text-muted-foreground/60">
-            Usinage &bull; Rectification &bull; Conception
-          </p>
+        <div className="mt-10 flex flex-wrap items-center justify-between gap-2 border-t border-paper/25 pt-4 text-sm text-paper/70">
+          <p>© {new Date().getFullYear()} Manuel d’Atelier</p>
+          <a href="#haut" className="inline-flex min-h-11 items-center gap-2 underline-offset-4 hover:underline">Haut de page <ArrowUp className="size-4" aria-hidden="true" /></a>
         </div>
       </div>
     </footer>
