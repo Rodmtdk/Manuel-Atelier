@@ -1,47 +1,37 @@
-"use client"
-
-import { cn } from "@/lib/utils"
+import type { ReactNode } from "react"
 import { ChevronDown } from "lucide-react"
+import { cn } from "@/lib/utils"
 
-interface InfoCardProps {
+type InfoCardProps = {
   title: string
-  items: string[]
-  icon?: React.ReactNode
+  icon?: ReactNode
   variant?: "default" | "primary" | "accent"
   className?: string
+} & ({ items: string[]; children?: never } | { children: ReactNode; items?: never })
+
+const tones = {
+  default: "bg-secondary text-secondary-foreground",
+  primary: "bg-ink text-paper",
+  accent: "bg-secondary text-accent",
 }
 
-export function InfoCard({ title, items, icon, variant = "default", className }: InfoCardProps) {
-  const visible = items.slice(0, 3)
-  const hidden = items.slice(3)
-  const tones = {
-    default: "bg-ink text-paper",
-    primary: "bg-primary text-primary-foreground",
-    accent: "bg-accent text-ink",
-  }
-
+export function InfoCard({ title, items, children, icon, variant = "default", className }: InfoCardProps) {
+  const visible = items?.slice(0, 3) ?? []
+  const hidden = items?.slice(3) ?? []
   return (
-    <article className={cn("overflow-hidden rounded-2xl border border-ink/10 bg-card text-card-foreground", className)}>
+    <article className={cn("min-w-0 overflow-hidden rounded-md border border-border bg-card text-card-foreground", className)}>
       <header className={cn("flex items-center justify-between gap-3 px-4 py-3", tones[variant])}>
-        <h3 className="text-balance text-base font-bold leading-tight">{title}</h3>
+        <h3 className="text-balance text-base font-semibold leading-tight">{title}</h3>
         {icon && <span className="shrink-0" aria-hidden="true">{icon}</span>}
       </header>
-      <ul className="flex flex-col gap-2 px-4 py-4">
-        {visible.map((item) => (
-          <li key={item} className="text-sm leading-relaxed text-foreground">{item}</li>
-        ))}
-      </ul>
+      {items ? <ul className="flex flex-col gap-2 p-4">{visible.map((item) => <li key={item} className="text-sm leading-relaxed">{item}</li>)}</ul> : <div className="p-4 text-sm leading-relaxed">{children}</div>}
       {hidden.length > 0 && (
         <details className="group border-t border-border">
-          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between px-4 py-3 font-mono text-xs font-bold uppercase tracking-wider text-primary marker:content-none [&::-webkit-details-marker]:hidden">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between px-4 py-3 text-sm font-medium marker:content-none [&::-webkit-details-marker]:hidden">
             {hidden.length} point{hidden.length > 1 ? "s" : ""} de plus
-            <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" aria-hidden="true" />
+            <ChevronDown className="size-4 transition-transform group-open:rotate-180" aria-hidden="true" />
           </summary>
-          <ul className="flex flex-col gap-3 px-4 pb-4">
-            {hidden.map((item) => (
-              <li key={item} className="text-sm leading-relaxed text-foreground">{item}</li>
-            ))}
-          </ul>
+          <ul className="flex flex-col gap-3 px-4 pb-4">{hidden.map((item) => <li key={item} className="text-sm leading-relaxed">{item}</li>)}</ul>
         </details>
       )}
     </article>

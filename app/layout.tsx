@@ -5,40 +5,28 @@ import { HeaderNav } from "@/components/header-nav"
 import { Footer } from "@/components/footer"
 import { QuickActions } from "@/components/quick-actions"
 
-const spaceGrotesk = Space_Grotesk({
-  subsets: ["latin"],
-  variable: "--font-sans",
-})
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  variable: "--font-mono",
-})
+const sans = Space_Grotesk({ subsets: ["latin"], variable: "--atelier-sans", display: "swap" })
+const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--atelier-mono", display: "swap" })
 
 export const metadata: Metadata = {
-  title: "Manuel d’Atelier | Comprendre et pratiquer l’usinage",
-  description:
-    "Guides d’usinage, méthodes d’atelier et calculateurs pratiques pour apprendre et progresser.",
+  title: "Manuel d’Atelier | Manuel d’usinage",
+  description: "Le manuel d’atelier : fiches de fraisage, tournage et rectification, matériaux, sécurité et calculateurs de coupe.",
 }
 
 export const viewport: Viewport = {
-  themeColor: "#1b2428",
+  themeColor: "#fafaf9",
+  colorScheme: "light",
   width: "device-width",
   initialScale: 1,
 }
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr" className="bg-background">
-      <body className={`${spaceGrotesk.variable} ${jetbrainsMono.variable} font-sans`}>
+    <html lang="fr" id="haut" className={`${sans.variable} ${mono.variable} bg-background`}>
+      <body className="font-sans">
+        <a href="#contenu" className="skip-link">Aller au contenu</a>
         <HeaderNav />
-        <main className="min-h-screen pt-16">
-          {children}
-        </main>
+        <main id="contenu" tabIndex={-1} className="min-h-[60vh]">{children}</main>
         <Footer />
         <QuickActions />
       </body>

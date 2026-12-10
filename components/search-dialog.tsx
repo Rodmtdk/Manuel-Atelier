@@ -2,7 +2,8 @@
 
 import { useState, useEffect, useCallback, useRef } from "react"
 import { useRouter } from "next/navigation"
-import { Search, ArrowRight, X, Command } from "lucide-react"
+import Link from "next/link"
+import { Search, ArrowRight, X } from "lucide-react"
 
 interface SearchEntry {
   title: string
@@ -20,14 +21,14 @@ const searchIndex: SearchEntry[] = [
   // Fraisage
   { title: "Fraisage conventionnel", description: "Étaux, têtes de fraiseuse, outils, opposition/concordance, ébauche/finition", href: "/fraisage/conventionnel", category: "Fraisage", keywords: ["fraisage", "conventionnel", "étau", "tête", "opposition", "concordance", "ébauche", "finition", "dégauchissage"] },
   { title: "Fraisage CNC", description: "Programmation, codes G/M, 5 axes, usinage numérique", href: "/fraisage/cnc", category: "Fraisage", keywords: ["fraisage", "cnc", "numérique", "code g", "5 axes", "programmation", "fao"] },
-  { title: "Étaux de fraisage", description: "Types d'étaux, dégauchissage au comparateur, bridage", href: "/fraisage/conventionnel#etaux-de-fraisage", category: "Fraisage", keywords: ["étau", "dégauchir", "comparateur", "bridage", "serrage"] },
-  { title: "Opposition et concordance", description: "Fraisage en opposition vs en avalant (concordance)", href: "/fraisage/conventionnel#techniques-de-fraisage", category: "Fraisage", keywords: ["opposition", "concordance", "avalant", "sens", "coupe"] },
-  { title: "Types de fraises", description: "1 taille, 2 tailles, 3 tailles, surfacer, forme", href: "/fraisage/conventionnel#types-de-fraises", category: "Fraisage", keywords: ["fraise", "1 taille", "2 tailles", "3 tailles", "surfacer", "forme", "rainure"] },
+  { title: "Étaux de fraisage", description: "Types d'étaux, dégauchissage au comparateur, bridage", href: "/fraisage/conventionnel#etaux-fraisage", category: "Fraisage", keywords: ["étau", "dégauchir", "comparateur", "bridage", "serrage"] },
+  { title: "Opposition et concordance", description: "Fraisage en opposition vs en avalant (concordance)", href: "/fraisage/conventionnel#techniques-fraisage", category: "Fraisage", keywords: ["opposition", "concordance", "avalant", "sens", "coupe"] },
+  { title: "Types de fraises", description: "1 taille, 2 tailles, 3 tailles, surfacer, forme", href: "/fraisage/conventionnel#types-fraises", category: "Fraisage", keywords: ["fraise", "1 taille", "2 tailles", "3 tailles", "surfacer", "forme", "rainure"] },
 
   // Tournage
   { title: "Tournage conventionnel", description: "Montages, mandrins, mors, outils, ébauche/finition, épaulement", href: "/tournage/conventionnel", category: "Tournage", keywords: ["tournage", "conventionnel", "mandrin", "mors", "épaulement", "cône", "filetage"] },
   { title: "Tournage CNC", description: "Tours numériques, tourelle, programmation ISO", href: "/tournage/cnc", category: "Tournage", keywords: ["tournage", "cnc", "numérique", "tourelle", "code g", "programmation"] },
-  { title: "Types de montages", description: "En l'air, mixte, entre pointes, en pince, lunette", href: "/tournage/conventionnel#types-de-montages", category: "Tournage", keywords: ["montage", "en l'air", "mixte", "entre pointes", "pince", "lunette", "contre-pointe"] },
+  { title: "Types de montages", description: "En l'air, mixte, entre pointes, en pince, lunette", href: "/tournage/conventionnel#montages", category: "Tournage", keywords: ["montage", "en l'air", "mixte", "entre pointes", "pince", "lunette", "contre-pointe"] },
   { title: "Mandrins et mors", description: "2/3/4 mors, mors durs, mors doux, montage", href: "/tournage/conventionnel#mandrins-et-mors", category: "Tournage", keywords: ["mandrin", "mors", "durs", "doux", "serrage", "3 mors", "4 mors"] },
   { title: "Outils de tournage", description: "Charioter, dresser, aléser, fileter, tronçonner", href: "/tournage/conventionnel#classification-outils", category: "Tournage", keywords: ["outil", "charioter", "dresser", "aléser", "fileter", "tronçonner", "saigner", "moleter"] },
   { title: "Épaulement en tournage", description: "Réalisation d'un épaulement extérieur et intérieur", href: "/tournage/conventionnel#realiser-epaulement", category: "Tournage", keywords: ["épaulement", "chariotage", "dressage", "alésage"] },
@@ -71,154 +72,66 @@ const searchIndex: SearchEntry[] = [
   { title: "Vitesse de coupe (Vc)", description: "Formule Vc = π × D × N / 1000", href: "/calculateur", category: "Formules", keywords: ["vitesse de coupe", "vc", "formule", "pi", "diamètre"] },
   { title: "Avance par tour (f)", description: "Paramètre clé pour la qualité de surface (Ra)", href: "/calculateur", category: "Formules", keywords: ["avance", "tour", "f", "ra", "rugosité", "surface"] },
   { title: "Matériaux d'outils", description: "HSS, carbure, céramique, PCD, CBN, revêtements", href: "/demarrage", category: "Matériaux", keywords: ["hss", "carbure", "céramique", "pcd", "cbn", "tialn", "tin", "revêtement", "matériau"] },
-  { title: "Lubrification", description: "Rôle du lubrifiant : refroidir, lubrifier, évacuer les copeaux", href: "/fraisage/conventionnel#ebauche-finition", category: "Technique", keywords: ["lubrifiant", "arrosage", "huile", "coupe", "refroidissement"] },
+  { title: "Lubrification", description: "Rôle du lubrifiant : refroidir, lubrifier, évacuer les copeaux", href: "/fraisage/conventionnel#ebauche-finition-fraisage", category: "Technique", keywords: ["lubrifiant", "arrosage", "huile", "coupe", "refroidissement"] },
 ]
 
-function normalize(str: string): string {
-  return str
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
+function normalize(value: string): string {
+  return value.toLocaleLowerCase("fr").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim()
 }
 
 export function SearchDialog() {
-  const [open, setOpen] = useState(false)
+  const dialog = useRef<HTMLDialogElement>(null)
+  const input = useRef<HTMLInputElement>(null)
   const [query, setQuery] = useState("")
-  const inputRef = useRef<HTMLInputElement>(null)
   const router = useRouter()
+  const words = normalize(query).split(" ").filter(Boolean)
+  const results = words.length ? searchIndex.filter((entry) => {
+    const text = normalize([entry.title, entry.category, entry.description, ...entry.keywords].join(" "))
+    return words.every((word) => text.includes(word))
+  }).slice(0, 8) : []
 
-  const results = query.length >= 2
-    ? searchIndex.filter((entry) => {
-        const q = normalize(query)
-        return (
-          normalize(entry.title).includes(q) ||
-          normalize(entry.description).includes(q) ||
-          entry.keywords.some((k) => normalize(k).includes(q))
-        )
-      }).slice(0, 8)
-    : []
-
-  const handleOpen = useCallback(() => {
-    setOpen(true)
-    setQuery("")
+  const open = useCallback(() => {
+    if (document.querySelector("dialog[open]")) return
+    dialog.current?.showModal()
+    input.current?.focus()
   }, [])
-
-  const handleClose = useCallback(() => {
-    setOpen(false)
-    setQuery("")
-  }, [])
-
-  const handleSelect = useCallback(
-    (href: string) => {
-      handleClose()
-      router.push(href)
-    },
-    [handleClose, router]
-  )
+  const close = () => dialog.current?.close()
 
   useEffect(() => {
-    const down = (e: KeyboardEvent) => {
-      if (e.key === "k" && (e.metaKey || e.ctrlKey)) {
-        e.preventDefault()
-        setOpen((prev) => !prev)
-      }
-      if (e.key === "Escape") {
-        handleClose()
+    const keydown = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault()
+        open()
       }
     }
-    document.addEventListener("keydown", down)
-    return () => document.removeEventListener("keydown", down)
-  }, [handleClose])
-
-  useEffect(() => {
-    if (open && inputRef.current) {
-      setTimeout(() => inputRef.current?.focus(), 50)
-    }
+    window.addEventListener("keydown", keydown)
+    return () => window.removeEventListener("keydown", keydown)
   }, [open])
 
   return (
     <>
-      {/* Trigger button */}
-      <button
-        onClick={handleOpen}
-        className="flex items-center gap-2 rounded-lg border border-border bg-secondary/50 px-3 py-1.5 text-sm text-muted-foreground transition-all hover:border-primary/30 hover:text-foreground"
-        aria-label="Rechercher"
-      >
-        <Search className="h-3.5 w-3.5" />
-        <span className="hidden sm:inline">Rechercher...</span>
-        <kbd className="ml-2 hidden rounded border border-border bg-muted px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground sm:inline-block">
-          <Command className="inline h-2.5 w-2.5" />K
-        </kbd>
-      </button>
-
-      {/* Modal overlay */}
-      {open && (
-        <div className="fixed inset-0 z-[100] flex items-start justify-center px-4 pt-[15vh]">
-          <div
-            className="fixed inset-0 bg-background/80 backdrop-blur-sm"
-            onClick={handleClose}
-          />
-          <div className="relative w-full max-w-lg animate-fade-in rounded-2xl border border-border bg-card shadow-2xl shadow-black/40">
-            {/* Input */}
-            <div className="flex items-center gap-3 border-b border-border px-4 py-3">
-              <Search className="h-5 w-5 shrink-0 text-muted-foreground" />
-              <input
-                ref={inputRef}
-                type="text"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Rechercher une technique, un outil, un concept..."
-                className="flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"
-              />
-              <button
-                onClick={handleClose}
-                className="rounded-md p-1 text-muted-foreground hover:text-foreground"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            {/* Results */}
-            <div className="max-h-80 overflow-y-auto p-2">
-              {query.length < 2 ? (
-                <div className="px-3 py-8 text-center text-sm text-muted-foreground">
-                  Tapez au moins 2 caractères pour rechercher
-                </div>
-              ) : results.length === 0 ? (
-                <div className="px-3 py-8 text-center text-sm text-muted-foreground">
-                  {"Aucun résultat pour « "}{query}{" »"}
-                </div>
-              ) : (
-                <ul role="listbox">
-                  {results.map((entry, i) => (
-                    <li key={i}>
-                      <button
-                        onClick={() => handleSelect(entry.href)}
-                        className="flex w-full items-center gap-3 rounded-inset-dialog px-3 py-2.5 text-left transition-all hover:bg-secondary"
-                        role="option"
-                        aria-selected={false}
-                      >
-                        <div className="flex-1">
-                          <div className="text-sm font-medium text-foreground">
-                            {entry.title}
-                          </div>
-                          <div className="text-xs text-muted-foreground">
-                            {entry.description}
-                          </div>
-                        </div>
-                        <span className="shrink-0 rounded-md bg-secondary px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
-                          {entry.category}
-                        </span>
-                        <ArrowRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
+      <button type="button" aria-label="Rechercher" aria-keyshortcuts="Control+K Meta+K" aria-haspopup="dialog" aria-controls="manual-search" title="Rechercher (Ctrl ou ⌘ + K)" className="icon-control" onClick={open}><Search aria-hidden="true" /></button>
+      <dialog id="manual-search" ref={dialog} aria-labelledby="search-title" className="manual-dialog" onClose={() => setQuery("")} onClick={(event) => { if (event.target === event.currentTarget) close() }}>
+        <div className="dialog-surface">
+          <div className="flex items-center justify-between px-4 pt-2 sm:px-6">
+            <h2 id="search-title" className="manual-label">Recherche dans le manuel</h2>
+            <button type="button" onClick={close} className="icon-control" aria-label="Fermer la recherche"><X aria-hidden="true" /></button>
           </div>
+          <div className="px-4 pb-4 sm:px-6">
+            <label className="sr-only" htmlFor="manual-query">Rechercher une fiche ou une technique</label>
+            <input id="manual-query" ref={input} value={query} type="search" maxLength={160} autoComplete="off" placeholder="Une technique, un outil, une matière…" onChange={(event) => setQuery(event.target.value)} onKeyDown={(event) => {
+              if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return
+              if (event.key === "Enter" && results[0]) { event.preventDefault(); close(); router.push(results[0].href) }
+            }} className="min-h-12 w-full border-b border-ink bg-transparent text-base text-ink placeholder:text-muted-foreground" />
+          </div>
+          {words.length === 0 ? <p className="px-4 pb-6 text-sm text-muted-foreground sm:px-6">Par exemple : mandrin, fraisage CNC ou vitesse de coupe.</p> : (
+            <>
+              <p role="status" className="px-4 pb-2 font-mono text-sm text-muted-foreground sm:px-6">{results.length ? `${results.length} résultat${results.length > 1 ? "s" : ""} affiché${results.length > 1 ? "s" : ""}` : `Aucun résultat pour « ${query.trim()} »`}</p>
+              <ul className="px-4 pb-4 sm:px-6">{results.map((entry) => <li key={entry.title} className="border-t border-border"><Link href={entry.href} onClick={close} className="flex min-h-12 items-center justify-between gap-4 py-3 text-sm font-medium text-ink underline-offset-4 hover:underline">{entry.title}<ArrowRight className="size-4 shrink-0" aria-hidden="true" /></Link></li>)}</ul>
+            </>
+          )}
         </div>
-      )}
+      </dialog>
     </>
   )
 }

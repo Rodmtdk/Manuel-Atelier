@@ -81,7 +81,7 @@ export default function FraisageCncPage() {
       />
 
       <TableOfContents items={tocItems} />
-      <div className="mx-auto max-w-6xl px-4 lg:px-8">
+      <div className="guide-container guide-body">
         {/* Visual hero */}
         <ContentSection title="Le Fraisage CNC en Images" id="images">
           <div className="grid gap-4 sm:grid-cols-2">

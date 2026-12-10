@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useRef, type ReactNode } from "react"
+import { Minus, Plus } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 interface ContentSectionProps {
@@ -11,40 +12,28 @@ interface ContentSectionProps {
 }
 
 export function ContentSection({ title, children, className, id }: ContentSectionProps) {
-  const detailsRef = useRef<HTMLDetailsElement>(null)
+  const details = useRef<HTMLDetailsElement>(null)
   const initiallyOpen = /sécurité|premiers secours/i.test(title)
 
   useEffect(() => {
-    const details = detailsRef.current
-    if (!details) return
-    if (initiallyOpen) details.open = true
     if (!id) return
     const openFromHash = () => {
-      if (window.location.hash === `#${id}`) details.open = true
+      if (window.location.hash === `#${id}` && details.current) details.current.open = true
     }
     openFromHash()
     window.addEventListener("hashchange", openFromHash)
     return () => window.removeEventListener("hashchange", openFromHash)
-  }, [id, initiallyOpen])
+  }, [id])
 
   return (
-    <section className={cn("chapter overflow-hidden rounded-2xl", className)}>
-      <details ref={detailsRef} id={id} className="group h-full scroll-mt-24">
-        <summary
-          className="chapter-summary grid cursor-pointer list-none grid-cols-[3rem_1fr_auto] items-center gap-4 px-6 py-4 marker:content-none [&::-webkit-details-marker]:hidden"
-          onClick={(event) => {
-            event.preventDefault()
-            if (detailsRef.current) detailsRef.current.open = !detailsRef.current.open
-          }}
-        >
-          <span className="chapter-index font-mono text-2xl font-bold leading-none tracking-tight text-primary" aria-hidden="true" />
-          <span className="text-balance text-lg font-bold leading-tight tracking-tight">{title}</span>
-          <span className="inline-flex h-8 items-center font-mono text-xs font-bold uppercase tracking-wider text-primary">
-            <span className="group-open:hidden">Ouvrir</span>
-            <span className="hidden group-open:inline">Fermer</span>
-          </span>
+    <section className={cn("chapter min-w-0 border-b border-border bg-paper text-ink", className)}>
+      <details ref={details} id={id} open={initiallyOpen || undefined} className="group scroll-mt-32">
+        <summary className="grid min-h-16 cursor-pointer list-none grid-cols-[2ch_minmax(0,1fr)_auto] items-center gap-4 px-4 py-3 marker:content-none sm:gap-6 sm:px-6 [&::-webkit-details-marker]:hidden">
+          <span className="chapter-index font-mono text-sm tabular-nums text-muted-foreground group-open:text-accent" aria-hidden="true" />
+          <span className="text-pretty text-lg font-medium leading-tight tracking-tight sm:text-xl">{title}</span>
+          <span aria-hidden="true"><Plus className="size-5 group-open:hidden" /><Minus className="hidden size-5 group-open:block" /></span>
         </summary>
-        <div className="chapter-body border-t border-border bg-paper px-6 py-6 text-ink">{children}</div>
+        <div className="chapter-body border-t border-border px-4 py-6 sm:px-6">{children}</div>
       </details>
     </section>
   )

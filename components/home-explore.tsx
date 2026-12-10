@@ -1,54 +1,70 @@
-import Image from "next/image"
+import { Fragment, type CSSProperties } from "react"
+import Image, { type StaticImageData } from "next/image"
 import Link from "next/link"
+import { ArrowUpRight } from "lucide-react"
+import { manualSections, type ManualTopic } from "@/lib/manual-sections"
+import milling from "@/img/fraisage-conv1.jpg"
+import turning from "@/img/tournage-conv1.jpg"
 
-const topics = [
-  { title: "Fraisage", text: "Surfaçage, contours et poches.", href: "/fraisage/conventionnel", secondary: { label: "CNC", href: "/fraisage/cnc" }, image: "/images/topic-fraisage.png", className: "md:col-span-2 min-h-80" },
-  { title: "Tournage", text: "Chariotage, dressage, filetage.", href: "/tournage/conventionnel", secondary: { label: "CNC", href: "/tournage/cnc" }, image: "/images/topic-tournage.png", className: "min-h-64" },
-  { title: "Rectification", text: "Cotes au micron, états de surface.", href: "/rectification", image: "/images/topic-rectification.png", className: "min-h-64" },
-  { title: "Soudure", text: "MIG, TIG et électrode enrobée.", href: "/soudure", image: "/images/topic-soudure.png", className: "min-h-64" },
-  { title: "Matériaux", text: "Nuances, traitements, usinabilité.", href: "/materiaux", image: "/images/topic-materiaux.png", className: "min-h-64" },
-  { title: "Conception", text: "Du modèle à la gamme.", href: "/cao-fao", image: "/images/topic-conception.png", className: "min-h-64" },
-]
+const processPhotos: Record<string, StaticImageData | string> = {
+  "/fraisage/conventionnel": milling,
+  "/tournage/conventionnel": turning,
+  "/rectification": "/documents/rectification.jpeg",
+  "/soudure": "/documents/soudure.jpg",
+}
+
+function TopicRow({ topic }: { topic: ManualTopic }) {
+  const firstLink = topic.links[0]
+  const photo = processPhotos[firstLink.href]
+  const single = topic.links.length === 1
+  const label = (
+    <div className="flex min-w-0 items-center gap-4 sm:gap-6">
+      {photo && <div className="relative h-14 w-20 shrink-0 overflow-hidden rounded-sm bg-secondary sm:h-16 sm:w-24"><Image src={photo} alt="" fill sizes="96px" className="object-cover" /></div>}
+      <div className="min-w-0">
+        <h3 className="text-pretty text-2xl font-medium leading-tight tracking-tight sm:text-3xl">{topic.title}</h3>
+        <p className="mt-1 text-pretty text-sm leading-relaxed text-muted-foreground">{topic.summary}</p>
+      </div>
+    </div>
+  )
+  return (
+    <li className="border-b border-border">
+      {single ? (
+        <Link href={firstLink.href} className="directory-row group">
+          {label}
+          <span className="directory-arrow"><ArrowUpRight className="size-5" aria-hidden="true" /></span>
+        </Link>
+      ) : (
+        <div className="directory-row flex-wrap">
+          {label}
+          <div className="flex flex-wrap items-center gap-x-4 sm:gap-x-6">
+            {topic.links.map((link) => <Link key={link.href} href={link.href} aria-label={`${topic.title} ${link.label}`} className="directory-link">{link.label}<ArrowUpRight className="size-4" aria-hidden="true" /></Link>)}
+          </div>
+        </div>
+      )}
+    </li>
+  )
+}
 
 export function HomeExplore() {
   return (
-    <>
-      <section id="explorer" className="scroll-mt-16 bg-background px-4 py-12 text-ink sm:px-8 lg:px-12">
-        <div className="mx-auto max-w-7xl">
-          <div className="mb-6 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-            <h2 className="text-3xl font-bold tracking-tight">Procédés</h2>
-            <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">Ouvrez un procédé. Les réglages et les précautions sont dans la page.</p>
-          </div>
-          <div className="grid gap-3 md:grid-cols-3">
-            {topics.map((topic) => (
-              <article key={topic.title} className={`relative overflow-hidden rounded-2xl bg-ink text-paper ${topic.className}`}>
-                <Image src={topic.image} alt="" fill className="object-cover" sizes="(max-width: 768px) 100vw, 40vw" />
-                <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/20 to-transparent" aria-hidden="true" />
-                <div className="relative flex h-full min-h-64 flex-col justify-end p-6">
-                  <h3 className="text-2xl font-bold tracking-tight">{topic.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-paper/80">{topic.text}</p>
-                  <div className="mt-4 flex flex-wrap gap-2">
-                    <Link href={topic.href} className="inline-flex min-h-12 items-center bg-paper px-4 font-mono text-xs font-bold uppercase tracking-wider text-ink">Ouvrir</Link>
-                    {topic.secondary && <Link href={topic.secondary.href} className="inline-flex min-h-12 items-center border border-paper/70 px-4 font-mono text-xs font-bold uppercase tracking-wider text-paper">{topic.secondary.label}</Link>}
-                  </div>
-                </div>
-              </article>
+    <section id="explorer" aria-labelledby="directory-title" className="scroll-mt-20 border-t border-border bg-paper text-ink">
+      <div className="manual-container py-10 sm:py-12 lg:py-16">
+        <fieldset className="min-w-0">
+          <legend className="sr-only">Rubrique à afficher dans l’index</legend>
+          <div className="index-grid">
+            <h2 id="directory-title" className="index-title text-balance text-3xl font-medium tracking-[-0.05em] sm:text-4xl lg:text-5xl">Index du manuel</h2>
+            {manualSections.map((section, index) => (
+              <Fragment key={section.id}>
+                <input id={`filtre-${section.id}`} type="radio" name="rubrique" defaultChecked={index === 0} aria-controls={`index-${section.id}`} className="directory-choice sr-only" />
+                <label htmlFor={`filtre-${section.id}`} className="directory-filter" style={{ "--slot": index + 1 } as CSSProperties}>{section.label}</label>
+                <ul id={`index-${section.id}`} aria-label={section.label} className="directory-list mt-6 border-t border-border sm:mt-8">
+                  {section.topics.map((topic) => <TopicRow key={topic.title} topic={topic} />)}
+                </ul>
+              </Fragment>
             ))}
           </div>
-        </div>
-      </section>
-      <section className="bg-paper px-4 py-12 text-ink sm:px-8 lg:px-12">
-        <div className="mx-auto grid max-w-7xl gap-3 md:grid-cols-2">
-          <Link href="/demarrage" className="flex min-h-32 flex-col justify-between rounded-2xl bg-ink p-6 text-paper">
-            <span className="font-mono text-xs font-bold uppercase tracking-wider text-paper/70">Prise en main</span>
-            <span className="mt-8 text-2xl font-bold tracking-tight">Premiers réglages</span>
-          </Link>
-          <Link href="/calculateur" className="flex min-h-32 flex-col justify-between rounded-2xl bg-primary p-6 text-primary-foreground">
-            <span className="font-mono text-xs font-bold uppercase tracking-wider text-primary-foreground/80">Avant de lancer la broche</span>
-            <span className="mt-8 text-2xl font-bold tracking-tight">Calculs de coupe</span>
-          </Link>
-        </div>
-      </section>
-    </>
+        </fieldset>
+      </div>
+    </section>
   )
 }

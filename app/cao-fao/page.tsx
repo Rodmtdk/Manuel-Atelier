@@ -50,7 +50,7 @@ export default function CaoFaoPage() {
 
       <TableOfContents items={tocItems} />
       {/* Main Content */}
-      <div className="mx-auto max-w-6xl px-4 lg:px-8">
+      <div className="guide-container guide-body">
         {/* Introduction */}
         <ContentSection title="Introduction à la CAO/FAO" id="introduction">
           <p className="text-muted-foreground leading-relaxed">
@@ -708,7 +708,7 @@ export default function CaoFaoPage() {
         </ContentSection>
 
         {/* CTA vers CNC */}
-        <section className="mt-16 rounded-2xl border border-border bg-gradient-to-br from-primary/10 to-accent/5 p-8 text-center">
+        <section className="my-8 border-y border-border bg-paper p-6 text-ink">
           <Layers className="mx-auto mb-4 h-10 w-10 text-primary" />
           <h2 className="text-2xl font-bold text-foreground">
             Passez à la pratique CNC

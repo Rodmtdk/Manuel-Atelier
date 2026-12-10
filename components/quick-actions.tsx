@@ -1,18 +1,20 @@
+"use client"
+
 import Link from "next/link"
-import { ArrowUpRight, Calculator, Compass } from "lucide-react"
+import { usePathname } from "next/navigation"
+import { BookOpen, Calculator, List } from "lucide-react"
+
+const shortcuts = [
+  { label: "Index", href: "/#explorer", icon: List },
+  { label: "Débuter", href: "/demarrage", icon: BookOpen },
+  { label: "Calculer", href: "/calculateur", icon: Calculator },
+]
 
 export function QuickActions() {
+  const pathname = usePathname()
   return (
-    <nav aria-label="Accès rapides" className="fixed inset-x-2 bottom-2 z-40 mx-auto flex max-w-sm items-center justify-center rounded-full border border-paper/20 bg-ink p-1 text-paper md:hidden">
-      <Link href="/#explorer" className="group flex min-h-11 flex-1 items-center justify-center gap-1 rounded-full px-2 text-xs font-bold transition-colors hover:bg-paper/15 sm:flex-none sm:px-4">
-        <Compass className="h-4 w-4" aria-hidden="true" /> Explorer
-      </Link>
-      <Link href="/demarrage" className="group flex min-h-11 flex-1 items-center justify-center gap-1 rounded-full bg-primary px-2 text-xs font-bold text-primary-foreground transition-colors hover:bg-accent sm:flex-none sm:px-4">
-        Débuter <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
-      </Link>
-      <Link href="/calculateur" className="group flex min-h-11 flex-1 items-center justify-center gap-1 rounded-full px-2 text-xs font-bold transition-colors hover:bg-paper/15 sm:flex-none sm:px-4">
-        <Calculator className="h-4 w-4" aria-hidden="true" /> Calculer
-      </Link>
+    <nav aria-label="Accès rapides" className="mobile-shortcuts fixed inset-x-0 bottom-0 z-40 flex items-center justify-around border-t border-border bg-paper text-ink md:hidden">
+      {shortcuts.map(({ label, href, icon: Icon }) => <Link key={href} href={href} aria-current={pathname === href ? "page" : undefined} className="flex min-h-14 flex-1 items-center justify-center gap-2 text-sm font-medium aria-[current=page]:text-accent hover:bg-secondary"><Icon className="size-4" aria-hidden="true" />{label}</Link>)}
     </nav>
   )
 }

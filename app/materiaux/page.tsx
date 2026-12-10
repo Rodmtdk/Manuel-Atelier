@@ -47,7 +47,7 @@ export default function MateriauxPage() {
       />
 
       <TableOfContents items={tocItems} />
-      <div className="mx-auto max-w-6xl px-4 lg:px-8">
+      <div className="guide-container guide-body">
         {/* Introduction */}
         <ContentSection title="Introduction aux Matériaux" id="introduction">
               <p className="mb-6 text-muted-foreground leading-relaxed">

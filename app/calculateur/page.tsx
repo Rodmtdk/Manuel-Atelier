@@ -9,7 +9,7 @@ export default function CalculateurPage() {
         title="Calculateur de coupe"
         subtitle="Choisissez votre procédé, renseignez les limites de votre machine et préparez vos réglages de rotation et d’avance."
       />
-      <div className="mx-auto max-w-6xl px-4 py-12 lg:px-8">
+      <div className="guide-container py-6 sm:py-8">
         <CalculatorTabs />
       </div>
     </>

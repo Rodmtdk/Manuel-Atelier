@@ -38,11 +38,11 @@ export default function SoudurePage() {
         badge="Soudure"
         title="Techniques de Soudage"
         subtitle="Du soudage à l'arc aux procédés avancés : maîtrisez les techniques d'assemblage par fusion. MIG, MAG, TIG, MMA."
-        backgroundImage="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/13986-IMG_0007-zxPSp6oWVueTLylc3V677N01bWrwEz.jpg"
+        backgroundImage="/documents/soudure.jpg"
       />
 
       <TableOfContents items={tocItems} />
-      <div className="mx-auto max-w-6xl px-4 lg:px-8">
+      <div className="guide-container guide-body">
         {/* Introduction */}
         <ContentSection title="Introduction au Soudage" id="introduction">
               <p className="mb-6 text-muted-foreground leading-relaxed">
