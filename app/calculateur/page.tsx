@@ -2,9 +2,9 @@ import { PageHeader } from "@/components/page-header"
 import { CalculatorTabs } from "@/components/calculator-tabs"
 
 export const metadata = {
-  title: "Calculateur de coupe | Manuel d’Atelier",
+  title: "Calculateurs d’atelier : coupe, tolérances et assemblage | Manuel d’Atelier",
   description:
-    "Préparez une fiche de tournage, de fraisage ou de rectification : données de coupe documentées, paliers de broche et limites réelles du montage.",
+    "Réglages de coupe, cotes mini et maxi ISO, filetages métriques, couples de serrage et masses de barres selon le matériau et la section.",
 }
 
 export default function CalculateurPage() {
@@ -12,10 +12,10 @@ export default function CalculateurPage() {
     <>
       <PageHeader
         badge="Calculateur"
-        title="Calculateur de coupe"
-        subtitle="Décrivez la coupe pour simuler une rotation. Ajoutez les limites de votre poste pour obtenir une fiche de réglage et son avance."
+        title="Calculateurs d’atelier"
+        subtitle="Réglages de coupe, cotes de contrôle, serrage et masse des bruts."
       />
-      <div className="guide-container py-6 sm:py-8">
+      <div className="guide-container py-4 sm:py-5">
         <CalculatorTabs />
       </div>
     </>

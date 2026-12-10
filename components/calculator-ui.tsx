@@ -8,7 +8,7 @@ import {
   Download,
   RotateCcw,
 } from "lucide-react"
-import { readNumber, type Quantity, type RotationPlan } from "@/lib/machining"
+import { isIntegerQuantity, readNumber, type Quantity, type RotationPlan } from "@/lib/machining"
 
 export function formatNumber(value: number, decimals = 3) {
   return new Intl.NumberFormat("fr-FR", { maximumFractionDigits: decimals }).format(value)
@@ -55,7 +55,7 @@ export function NumberField({
   placeholder?: string
 }) {
   const error = readNumber(value, kind).error || issue
-  const integer = ["teeth", "rpm", "starts"].includes(kind)
+  const integer = isIntegerQuantity(kind)
   return (
     <div className="min-w-0">
       <label htmlFor={id} className="mb-1.5 block text-sm font-semibold">

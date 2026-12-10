@@ -37,7 +37,7 @@ export const manualSections: ManualSection[] = [
     label: "En atelier",
     topics: [
       { title: "Guide de démarrage", summary: "Choisir ses outils et contrôler une pièce.", links: [{ label: "Guide de démarrage", href: "/demarrage" }] },
-      { title: "Calculateur de coupe", summary: "Préparer la rotation et l’avance.", links: [{ label: "Calculateur de coupe", href: "/calculateur" }] },
+      { title: "Calculateurs d’atelier", summary: "Coupe, tolérances, filetages, serrage et masse des barres.", links: [{ label: "Calculateurs d’atelier", href: "/calculateur" }] },
       { title: "Sécurité", summary: "Protections, précautions et premiers secours.", links: [{ label: "Sécurité", href: "/securite" }] },
     ],
   },

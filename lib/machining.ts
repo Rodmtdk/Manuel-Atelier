@@ -5,6 +5,10 @@ export const formats = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 6
 // These are the supported input domains, not operating ratings for any machine.
 const domains = {
   diameter: [0.001, 10000],
+  fitDiameter: [0.001, 500],
+  stockLength: [0.001, 100000],
+  density: [1, 30000],
+  count: [1, 100000],
   length: [0.001, 10000],
   vc: [0.001, 5000],
   rpm: [1, 200000],
@@ -18,6 +22,7 @@ const domains = {
 } as const
 export type Quantity = keyof typeof domains
 export type Reading = { value: number | null; error?: string }
+export const isIntegerQuantity = (quantity: Quantity) => ["rpm", "teeth", "starts", "count"].includes(quantity)
 
 export function readNumber(raw: string, quantity: Quantity): Reading {
   const text = raw.trim()
@@ -30,7 +35,7 @@ export function readNumber(raw: string, quantity: Quantity): Reading {
       error: "Saisissez un nombre positif, sans unité. La virgule et le point sont acceptés.",
     }
   const n = Number(decimal)
-  if (["rpm", "teeth", "starts"].includes(quantity) && !Number.isInteger(n))
+  if (isIntegerQuantity(quantity) && !Number.isInteger(n))
     return { value: null, error: "Une valeur entière est nécessaire." }
   const [min, max] = domains[quantity]
   if (!Number.isFinite(n) || n < min || n > max)

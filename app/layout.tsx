@@ -10,7 +10,7 @@ const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--atelier-mono", di
 
 export const metadata: Metadata = {
   title: "Manuel d’Atelier | Manuel d’usinage",
-  description: "Le manuel d’atelier : fiches de fraisage, tournage et rectification, matériaux, sécurité et calculateurs de coupe.",
+  description: "Le manuel d’usinage : procédés, matériaux, sécurité et calculateurs d’atelier pour la coupe, les tolérances, les filetages, le serrage et la masse des barres.",
 }
 
 export const viewport: Viewport = {

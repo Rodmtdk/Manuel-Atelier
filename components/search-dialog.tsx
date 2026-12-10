@@ -43,6 +43,10 @@ const searchIndex: SearchEntry[] = [
   { title: "Formats de fichiers", description: "STEP, IGES, STL, DXF et autres formats d'échange CAO", href: "/cao-fao#formats", category: "CAO/FAO", keywords: ["step", "iges", "stl", "dxf", "dwg", "format", "fichier", "échange", "export", "import"] },
 
   // Calculateur
+  { title: "Tolérances dimensionnelles", description: "Cotes minimale, maximale et moyenne des arbres et alésages", href: "/calculateur?outil=tolerances", category: "Calculateurs", keywords: ["tolérance", "ajustement", "H7", "h6", "g6", "ISO 286", "diamètre"] },
+  { title: "Filetages métriques", description: "Diamètres limites des vis 6g et taraudages 6H, pas gros et fins", href: "/calculateur?outil=filetages", category: "Calculateurs", keywords: ["filetage", "écrou", "taraud", "pas", "sur flancs", "ISO 965", "M8"] },
+  { title: "Couples de serrage", description: "Table de serrage par vis, classe de résistance et frottement", href: "/calculateur?outil=serrage", category: "Calculateurs", keywords: ["couple", "vis", "boulon", "clé dynamométrique", "8.8", "10.9", "12.9", "Nm"] },
+  { title: "Poids des barres", description: "Masse d’une barre ou d’un lot selon le matériau, la section et la longueur", href: "/calculateur?outil=barres", category: "Calculateurs", keywords: ["poids", "masse", "kg", "tube", "rond", "carré", "plat", "hexagone", "densité", "acier", "aluminium"] },
   { title: "Calculateur de vitesses", description: "Calculer Vc, n, Vf, Ra, débit de copeaux", href: "/calculateur", category: "Outils", keywords: ["calculateur", "vitesse", "coupe", "avance", "rpm", "vc", "vf", "ra"] },
 
   // Résistance des Matériaux
