@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation"
 import { useState, useEffect, useRef, useCallback } from "react"
 import { useRouter } from "next/navigation"
 import {
-  Home,
   Rocket,
   Wrench,
   Settings,
@@ -37,14 +36,7 @@ interface NavCategory {
 
 const navCategories: NavCategory[] = [
   {
-    title: "Principal",
-    items: [
-      { label: "Accueil", href: "/", icon: Home },
-      { label: "Démarrage", href: "/demarrage", icon: Rocket },
-    ],
-  },
-  {
-    title: "Usinage",
+    title: "Procédés",
     items: [
       {
         label: "Fraisage",
@@ -63,25 +55,21 @@ const navCategories: NavCategory[] = [
         ],
       },
       { label: "Rectification", href: "/rectification", icon: Disc },
-    ],
-  },
-  {
-    title: "Conception",
-    items: [
-      { label: "CAO/FAO", href: "/cao-fao", icon: Layers },
-      { label: "RDM", href: "/rdm", icon: Gauge },
-    ],
-  },
-  {
-    title: "Matériaux",
-    items: [
       { label: "Soudure", href: "/soudure", icon: Flame },
-      { label: "Matériaux", href: "/materiaux", icon: Thermometer },
     ],
   },
   {
-    title: "Outils",
+    title: "Références",
     items: [
+      { label: "Matériaux", href: "/materiaux", icon: Thermometer },
+      { label: "RDM", href: "/rdm", icon: Gauge },
+      { label: "CAO/FAO", href: "/cao-fao", icon: Layers },
+    ],
+  },
+  {
+    title: "Atelier",
+    items: [
+      { label: "Démarrage", href: "/demarrage", icon: Rocket },
       { label: "Calculateur", href: "/calculateur", icon: Calculator },
       { label: "Sécurité", href: "/securite", icon: ShieldAlert },
     ],

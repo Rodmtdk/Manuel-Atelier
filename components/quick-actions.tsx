@@ -3,7 +3,7 @@ import { ArrowUpRight, Calculator, Compass } from "lucide-react"
 
 export function QuickActions() {
   return (
-    <nav aria-label="Accès rapides" className="fixed inset-x-2 bottom-2 z-40 mx-auto flex max-w-sm items-center justify-center rounded-full border border-paper/20 bg-ink p-1 text-paper shadow-lg sm:inset-x-auto sm:bottom-5 sm:right-5">
+    <nav aria-label="Accès rapides" className="fixed inset-x-2 bottom-2 z-40 mx-auto flex max-w-sm items-center justify-center rounded-full border border-paper/20 bg-ink p-1 text-paper md:hidden">
       <Link href="/#explorer" className="group flex min-h-11 flex-1 items-center justify-center gap-1 rounded-full px-2 text-xs font-bold transition-colors hover:bg-paper/15 sm:flex-none sm:px-4">
         <Compass className="h-4 w-4" aria-hidden="true" /> Explorer
       </Link>
