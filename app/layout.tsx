@@ -4,6 +4,7 @@ import "./globals.css"
 import { linksForSection, manualSections } from "@/lib/manual-sections"
 import { HeaderNav } from "@/components/header-nav"
 import { Footer } from "@/components/footer"
+import { Bambino } from "@/components/bambino"
 import { QuickActions } from "@/components/quick-actions"
 
 const sans = Space_Grotesk({ subsets: ["latin"], variable: "--atelier-sans", display: "swap" })
@@ -33,6 +34,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         }))} />
         <main id="contenu" tabIndex={-1} className="min-h-[60vh]">{children}</main>
         <Footer />
+        <Bambino />
         <QuickActions />
       </body>
     </html>
