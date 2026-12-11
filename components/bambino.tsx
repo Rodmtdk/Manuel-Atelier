@@ -1,7 +1,7 @@
 "use client"
 
 import { useRef, useState } from "react"
-import Link from "next/link"
+import { BambinoTools } from "@/components/bambino-tools"
 import { X } from "lucide-react"
 
 export function Bambino() {
@@ -16,12 +16,12 @@ export function Bambino() {
       <button ref={trigger} type="button" aria-label={view === "help" ? "Réduire l’aide de Bambino" : "Demander de l’aide à Bambino"} aria-controls="bambino-bubble" aria-expanded={view === "help"} onClick={() => setView(view === "help" ? "closed" : "help")} className="order-last size-16 shrink-0 cursor-pointer overflow-hidden rounded-full border-2 border-paper bg-paper shadow-md hover:border-accent md:size-20">
         <img src="/images/bambino.webp" width="240" height="240" alt="" className="size-full object-cover" />
       </button>
-      <div id="bambino-bubble" hidden={view === "closed"} className="w-64 max-w-full rounded-2xl rounded-br-sm border border-border bg-paper p-4 shadow-lg">
+      <div id="bambino-bubble" hidden={view === "closed"} className="w-72 min-w-0 max-h-[calc(100dvh-7rem)] max-w-full overflow-y-auto overscroll-contain rounded-2xl rounded-br-sm border border-border bg-paper p-4 shadow-lg">
         <div className="flex items-start justify-between gap-2">
-          <strong>{view === "help" ? "Le conseil de Bambino" : "Salut, moi c’est Bambino !"}</strong>
+          <strong>{view === "help" ? "Les outils de Bambino" : "Salut, moi c’est Bambino !"}</strong>
           <button type="button" aria-label="Fermer la bulle de Bambino" onClick={close} className="grid size-7 shrink-0 place-items-center rounded-full hover:bg-secondary"><X size={16} aria-hidden="true" /></button>
         </div>
-        {view === "help" ? <><p className="text-sm leading-relaxed">Avant de mesurer, ferme doucement les becs du pied à coulisse et vérifie le zéro.</p><div className="mt-3 flex flex-col items-start gap-2 text-sm font-medium underline underline-offset-4"><Link href="/demarrage" onClick={() => setView("closed")}>Découvrir les gestes de base</Link><Link href="/calculateur" onClick={() => setView("closed")}>Ouvrir les calculateurs</Link></div></> : <p className="text-sm leading-relaxed">Je suis ton guide d’atelier. Clique sur moi pour une astuce ou pour trouver ta prochaine fiche.</p>}
+        {view === "help" ? <BambinoTools onNavigate={close} /> : <p className="text-sm leading-relaxed">Ton guide d’atelier. Clique sur moi pour convertir une cote ou trouver le bon outil.</p>}
       </div>
     </aside>
   )
