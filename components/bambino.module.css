@@ -1,0 +1,31 @@
+.guide {
+  --inset: max(.75rem, env(safe-area-inset-right));
+  --left-inset: max(.75rem, env(safe-area-inset-left));
+  --size: 4rem;
+  --floor: calc(4.25rem + env(safe-area-inset-bottom));
+  position: fixed;
+  right: var(--inset);
+  bottom: var(--floor);
+  width: var(--size);
+}
+.guide:has([value='left']:checked) { right: auto; left: var(--left-inset); }
+.panel, .welcome {
+  position: absolute;
+  right: 0;
+  bottom: calc(var(--size) + .5rem);
+  width: min(20rem, calc(100vw - var(--inset) - var(--left-inset)));
+  max-height: calc(100dvh - var(--floor) - var(--size) - 1.5rem);
+}
+.guide:has([value='left']:checked) :is(.panel, .welcome) { left: 0; right: auto; }
+@media (min-width: 48rem) {
+  .guide { --size: 5rem; --inset: 1.5rem; --left-inset: 1.5rem; --floor: 1.25rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .guide:has([value='walk']:checked) summary { animation: walk 24s ease-in-out infinite alternate var(--walking-state, running); }
+  .guide:has(details[open]) summary, .guide summary:focus-visible { --walking-state: paused; }
+  @media (hover: hover) { .guide summary:hover { --walking-state: paused; } }
+  @keyframes walk {
+    0%, 10% { transform: translateX(0); }
+    90%, 100% { transform: translateX(calc(-100vw + var(--size) + var(--inset) + var(--left-inset))); }
+  }
+}
