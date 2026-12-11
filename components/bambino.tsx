@@ -1,6 +1,6 @@
 "use client"
 
-import { useRef, useState } from "react"
+import { useCallback, useRef, useState } from "react"
 import { BambinoTools } from "@/components/bambino-tools"
 import { X } from "lucide-react"
 import styles from "./bambino.module.css"
@@ -11,6 +11,15 @@ export function Bambino() {
   const [welcoming, setWelcoming] = useState(true)
   const details = useRef<HTMLDetailsElement>(null)
   const trigger = useRef<HTMLElement>(null)
+  const reactToConversion = useCallback((valid: boolean) => {
+    if (!details.current?.open || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const part = trigger.current?.querySelector(valid ? '[data-part="arm"]' : '[data-part="head"]')
+    if (!part) return
+    const rest = getComputedStyle(part).transform
+    part.animate([{ transform: rest }, { transform: `rotate(${valid ? 32 : 9}deg)` }, { transform: rest }], {
+      duration: valid ? 450 : 650, easing: 'ease-in-out', iterations: valid ? 2 : 1,
+    })
+  }, [])
   function close() {
     if (details.current) details.current.open = false
     setWelcoming(false)
@@ -27,7 +36,7 @@ export function Bambino() {
         </summary>
         <div id="bambino-bubble" className={`${bubble} ${styles.panel}`}>
           <div className="flex items-start justify-between gap-2"><strong>Les outils de Bambino</strong>{dismiss}</div>
-          <BambinoTools onNavigate={close} />
+          <BambinoTools onNavigate={close} onConversion={reactToConversion} />
           <fieldset className="mt-4 border-t border-border pt-2 text-sm">
             <legend className="font-medium">Position de Bambino</legend>
             <div className="flex flex-wrap gap-1">{([['left', 'Gauche'], ['right', 'Droite'], ['walk', 'Balade']] as const).map(([value, label]) => <label key={value} className={`flex min-h-11 cursor-pointer items-center gap-1 rounded-md px-2 has-checked:bg-secondary ${value === 'walk' ? 'motion-reduce:hidden' : ''}`}><input type="radio" name="bambino-position" value={value} defaultChecked={value === 'right'} />{label}</label>)}</div>
