@@ -1,7 +1,7 @@
 .guide {
   --inset: max(.75rem, env(safe-area-inset-right));
   --left-inset: max(.75rem, env(safe-area-inset-left));
-  --size: 4rem;
+  --size: 5rem;
   --floor: calc(4.25rem + env(safe-area-inset-bottom));
   position: fixed;
   right: var(--inset);
@@ -18,7 +18,29 @@
 }
 .guide:has([value='left']:checked) :is(.panel, .welcome) { left: 0; right: auto; }
 @media (min-width: 48rem) {
-  .guide { --size: 5rem; --inset: 1.5rem; --left-inset: 1.5rem; --floor: 1.25rem; }
+  .guide { --size: 6rem; --inset: 1.5rem; --left-inset: 1.5rem; --floor: 1.25rem; }
+}
+.actor, .figure { width: var(--size); height: var(--size); }
+.figure { display: block; position: relative; pointer-events: none; filter: drop-shadow(0 1px 1px var(--paper)); }
+.figure img { position: absolute; inset: 0; width: 100%; height: 100%; user-select: none; }
+.figure [data-part='head'] { transform-origin: 50% 36%; }
+.figure [data-part='arm'] { transform-origin: 34% 47%; }
+.figure [data-part='tail'] { transform-origin: 66% 65%; }
+.figure [data-part^='leg'] { transform-origin: 48% 65%; }
+@media (prefers-reduced-motion: no-preference) {
+  .figure [data-part='tail'] { animation: curl 3.6s ease-in-out infinite alternate; }
+  .figure [data-part='head'] { animation: listen 8s ease-in-out infinite; }
+  .actor:is(:hover, :focus-visible) [data-part='arm'], .guide details[open] [data-part='arm'] { animation: greet .5s ease-in-out 3 alternate both; }
+  .guide details[open] [data-part='head'] { animation: nod .8s ease-in-out 2; }
+  .guide:has([value='walk']:checked) .figure { animation: face 48s step-end infinite var(--walking-state, running); }
+  .guide:has([value='walk']:checked) details:not([open]) [data-part^='leg'] { animation: stride .42s ease-in-out infinite alternate var(--walking-state, running); }
+  .guide:has([value='walk']:checked) details:not([open]) [data-part='leg-b'] { animation-direction: alternate-reverse; }
+  @keyframes curl { to { transform: rotate(-5deg); } }
+  @keyframes listen { 0%, 68%, 100% { transform: rotate(0); } 80%, 88% { transform: rotate(-5deg); } }
+  @keyframes greet { from { transform: rotate(0); } to { transform: rotate(21deg); } }
+  @keyframes nod { 50% { transform: rotate(-7deg); } }
+  @keyframes stride { from { transform: rotate(-8deg); } to { transform: rotate(8deg); } }
+  @keyframes face { 0%, 100% { scale: 1 1; } 50% { scale: -1 1; } }
 }
 @media (prefers-reduced-motion: no-preference) {
   .guide:has([value='walk']:checked) summary { animation: walk 24s ease-in-out infinite alternate var(--walking-state, running); }

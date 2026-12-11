@@ -20,8 +20,10 @@ export function Bambino() {
   return (
     <aside aria-label="Bambino, ton guide d’atelier" className={`${styles.guide} z-40 text-ink print:hidden`} onKeyDown={event => { if (event.key === "Escape") close() }}>
       <details ref={details} onToggle={event => { if (event.currentTarget.open) setWelcoming(false) }} className="peer relative order-last shrink-0">
-        <summary ref={trigger} aria-label="Aide de Bambino" className="block size-16 cursor-pointer list-none overflow-hidden rounded-full border-2 border-paper bg-paper shadow-md hover:border-accent md:size-20 [&::-webkit-details-marker]:hidden">
-          <img src="/images/bambino.webp" width="240" height="240" alt="" className="size-full object-cover" />
+        <summary ref={trigger} aria-label="Aide de Bambino" className={`${styles.actor} block cursor-pointer list-none rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 [&::-webkit-details-marker]:hidden`}>
+          <span aria-hidden="true" className={styles.figure}>
+            {(['tail', 'leg-b', 'leg-a', 'arm', 'body', 'head'] as const).map(part => <img key={part} data-part={part} src={`/images/bambino-${part}.webp`} width={240} height={240} alt="" draggable={false} />)}
+          </span>
         </summary>
         <div id="bambino-bubble" className={`${bubble} ${styles.panel}`}>
           <div className="flex items-start justify-between gap-2"><strong>Les outils de Bambino</strong>{dismiss}</div>
@@ -34,7 +36,7 @@ export function Bambino() {
       </details>
       {welcoming && <div className={`${bubble} ${styles.welcome} peer-open:hidden`}>
         <div className="flex items-start justify-between gap-2"><strong>Salut, moi c’est Bambino !</strong>{dismiss}</div>
-        <p className="text-sm leading-relaxed">Ton guide d’atelier. Touche mon portrait pour convertir une cote ou trouver le bon outil.</p>
+        <p className="text-sm leading-relaxed">Touche-moi pour trouver un outil ou convertir une cote. Choisis « Balade » pour me voir marcher.</p>
       </div>}
     </aside>
   )
