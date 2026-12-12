@@ -15,9 +15,7 @@ const tools = [
   ["barres", "Masse d’une barre", "poids profil rond plein masse"],
 ].map(([id, label, keywords]) => ({ id, label, keywords, href: `/calculateur?outil=${id}` }))
 const entries = [...tools, ...manualSections.flatMap(section => linksForSection(section).map(link => ({ ...link, keywords: section.topics.find(topic => topic.links.some(item => item.href === link.href))?.summary ?? "" })))]
-const normalize = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
-const scale = { mm: 1, µm: 0.001, cm: 10, pouce: 25.4 }
-type Unit = keyof typeof scale
+import { readConversion, rankManual, unitScale as scale, type Unit } from '@/lib/bambino-intent'
 const units = Object.keys(scale) as Unit[]
 const formatter = new Intl.NumberFormat("fr-FR", { maximumSignificantDigits: 10 })
 const field = "w-full rounded-md border border-border bg-paper p-2 text-base text-ink"
@@ -42,8 +40,8 @@ export function BambinoTools({ onNavigate, onConversion }: { onNavigate: () => v
   const [value, setValue] = useState("")
   const [from, setFrom] = useState<Unit>("mm")
   const [to, setTo] = useState<Unit>("µm")
-  const words = normalize(query.trim()).split(/\s+/)
-  const matches = query.trim() ? entries.filter(item => words.every(word => normalize(item.label + " " + item.keywords).includes(word))).slice(0, 5) : [suggested ?? tools[3], tools[4], { label: "Guide de démarrage", href: "/demarrage" }]
+  const direct = readConversion(query)
+  const matches = query.trim() ? rankManual(entries, query, path) : [suggested ?? tools[3], tools[4], { label: "Guide de démarrage", href: "/demarrage" }]
   const raw = value.trim().replace(",", ".")
   const result = /^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(raw) ? Number(raw) * scale[from] / scale[to] : NaN
   useEffect(() => {
@@ -67,10 +65,12 @@ export function BambinoTools({ onNavigate, onConversion }: { onNavigate: () => v
         <button data-action="settings" type="button" onClick={() => setMode('settings')} className="flex min-h-11 items-center gap-2 self-start text-muted-foreground"><Settings2 size={16} aria-hidden="true" /> Réglages</button>
       </div> : <h3 data-heading tabIndex={-1} className="mb-3 font-semibold">{mode === 'find' ? 'Trouver une fiche' : mode === 'convert' ? 'Convertir une cote' : 'Position de Bambino'}</h3>}
       {mode === 'find' && <>
-        <label htmlFor="bambino-search">Quel outil ou quelle fiche ?</label>
-        <input id="bambino-search" type="search" className={field} placeholder="Ex. taraudage, fraisage…" value={query} onChange={e => setQuery(e.target.value)} />
-        <p role="status" className="mt-3 text-muted-foreground">{query.trim() ? matches.length ? 'Fiches trouvées' : 'Aucun résultat. Essaie « meule » ou « vis ».' : suggested ? 'Pour cette fiche' : 'Pour commencer'}</p>
-        <ul>{matches.filter((item, i) => matches.findIndex(other => other.href === item.href) === i).map(item => <li key={item.href}><Link onClick={onNavigate} className="block border-b border-border py-2 underline underline-offset-4" href={item.href}>{item.label}</Link></li>)}</ul>
+        <label htmlFor="bambino-search">De quoi as-tu besoin ?</label>
+        <input id="bambino-search" type="search" maxLength={160} className={field} aria-describedby="bambino-example" placeholder="Ex. Comment tarauder une pièce ?" value={query} onChange={e => setQuery(e.target.value)} />
+        <p id="bambino-example" className="mt-1 text-muted-foreground">Tu peux aussi saisir « 0,025 mm en microns ».</p>
+        {direct && <output aria-live="polite" className="mt-3 block rounded-md bg-secondary p-3"><strong className="block">{direct.value} {direct.from} = {formatter.format(direct.result)} {direct.to}</strong><span>Calcul : valeur × {formatter.format(scale[direct.from])} ÷ {formatter.format(scale[direct.to])} (base mm).</span></output>}
+        {!direct && <p role="status" className="mt-3 text-muted-foreground">{query.trim() ? matches.length ? 'Dans le manuel, par pertinence' : 'Aucune fiche correspondante. Essaie un procédé ou un outil, par exemple « taraudage ».' : suggested ? 'En lien avec la page ouverte' : 'Pour commencer'}</p>}
+        <ul hidden={!!direct}>{matches.filter((item, i) => matches.findIndex(other => other.href === item.href) === i).map(item => <li key={item.href}><Link onClick={onNavigate} className="block border-b border-border py-2 underline underline-offset-4" href={item.href}><span className="block font-mono text-sm text-muted-foreground">{item.href.startsWith('/calculateur') ? 'Calculateur' : 'Fiche du manuel'}</span>{item.label}</Link></li>)}</ul>
       </>}
       {mode === 'convert' && <div onChangeCapture={editConversion}>
         <label htmlFor="bambino-value">Cote à convertir</label>
