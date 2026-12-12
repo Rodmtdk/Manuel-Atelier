@@ -35,6 +35,14 @@
   .guide:has([value='walk']:checked) .figure { animation: face 48s step-end infinite var(--walking-state, running); }
   .guide:has([value='walk']:checked) details:not([open]) [data-part^='leg'] { animation: stride .42s ease-in-out infinite alternate var(--walking-state, running); }
   .guide:has([value='walk']:checked) details:not([open]) [data-part='leg-b'] { animation-direction: alternate-reverse; }
+  .guide { animation: arrive .42s ease-out both; }
+  .step { animation: enterStep .22s ease-out both; }
+  .step svg { animation: clarify .22s ease-out both; }
+  .confirmed { animation: confirm .38s ease-out; }
+  @keyframes arrive { from { translate: 0 1.5rem; opacity: 0; } }
+  @keyframes enterStep { from { translate: .45rem 0; opacity: .4; } }
+  @keyframes clarify { from { filter: blur(2px); } }
+  @keyframes confirm { 55% { scale: 1.035; } }
   @keyframes curl { to { transform: rotate(-5deg); } }
   @keyframes listen { 0%, 68%, 100% { transform: rotate(0); } 80%, 88% { transform: rotate(-5deg); } }
   @keyframes greet { from { transform: rotate(0); } to { transform: rotate(21deg); } }

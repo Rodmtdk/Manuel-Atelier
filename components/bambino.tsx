@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useRef, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import dynamic from "next/dynamic"
 import { X } from "lucide-react"
 import styles from "./bambino.module.css"
@@ -17,6 +17,22 @@ export function Bambino() {
   const reaction = useRef<Animation | null>(null)
   const details = useRef<HTMLDetailsElement>(null)
   const trigger = useRef<HTMLElement>(null)
+  useEffect(() => {
+    let wasAtBottom = true
+    let bounce: Animation | undefined
+    const onScroll = () => {
+      const atBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4
+      if (atBottom && !wasAtBottom && !details.current?.open && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        bounce?.cancel()
+        bounce = trigger.current?.firstElementChild?.animate([{ translate: '0 0' }, { translate: '0 -12px', offset: .36 }, { translate: '0 0', offset: .66 }, { translate: '0 -3px', offset: .82 }, { translate: '0 0' }], { duration: 550, easing: 'ease-out' })
+      }
+      wasAtBottom = atBottom
+    }
+    if (details.current?.open) { setToolsRequested(true); setWelcoming(false) }
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => { window.removeEventListener('scroll', onScroll); bounce?.cancel() }
+  }, [])
   const reactToConversion = useCallback((valid: boolean) => {
     if (!details.current?.open || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const part = trigger.current?.querySelector(valid ? '[data-part="arm"]' : '[data-part="head"]')
@@ -51,15 +67,12 @@ export function Bambino() {
         <div id="bambino-bubble" className={`${bubble} ${styles.panel}`}>
           <div className="flex items-start justify-between gap-2"><strong>Les outils de Bambino</strong>{dismiss}</div>
           {toolsRequested && <BambinoTools onNavigate={close} onConversion={reactToConversion} />}
-          <fieldset className="mt-4 border-t border-border pt-2 text-sm">
-            <legend className="font-medium">Position de Bambino</legend>
-            <div className="flex flex-wrap gap-1">{([['left', 'Gauche'], ['right', 'Droite'], ['walk', 'Balade']] as const).map(([value, label]) => <label key={value} className={`flex min-h-11 cursor-pointer items-center gap-1 rounded-md px-2 has-checked:bg-secondary ${value === 'walk' ? 'motion-reduce:hidden' : ''}`}><input type="radio" name="bambino-position" value={value} defaultChecked={value === 'right'} />{label}</label>)}</div>
-          </fieldset>
+
         </div>
       </details>
       {welcoming && <div className={`${bubble} ${styles.welcome} peer-open:hidden`}>
         <div className="flex items-start justify-between gap-2"><strong>Salut, moi c’est Bambino !</strong>{dismiss}</div>
-        <p className="text-sm leading-relaxed">Touche-moi pour trouver un outil ou convertir une cote. Choisis « Balade » pour me voir marcher.</p>
+        <p className="text-sm leading-relaxed">Touche-moi pour trouver une fiche ou convertir une cote.</p>
       </div>}
     </aside>
   )

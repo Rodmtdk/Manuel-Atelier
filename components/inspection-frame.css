@@ -1,0 +1,13 @@
+.inspection-stage { position: relative; min-width: 0; perspective: 900px; }
+.inspection-mount { position: absolute; inset: 0; padding: 6px 6px 16px; border-radius: 6px; color: var(--color-paper); background: var(--color-ink); box-shadow: inset 0 1px 0 var(--color-muted-foreground), 0 2px 0 var(--color-muted-foreground), 0 8px 15px -10px var(--color-ink); }
+.inspection-window { position: relative; height: 100%; overflow: hidden; border-radius: 2px; }
+.inspection-window::after { content: ''; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-paper) 20%, transparent), inset 0 3px 9px -4px var(--color-ink); }
+.inspection-stamp { position: absolute; top: 1rem; left: 1rem; padding: .18rem .5rem; font-size: .875rem; letter-spacing: .06em; background: var(--color-ink); color: var(--color-paper); }
+.inspection-scale { position: absolute; bottom: 5px; inset-inline: 8px; height: 5px; background: repeating-linear-gradient(90deg, var(--color-paper) 0 1px, transparent 1px 32px), repeating-linear-gradient(90deg, var(--color-muted-foreground) 0 1px, transparent 1px 4px) left bottom / 100% 2px no-repeat; }
+@media (prefers-reduced-motion: no-preference) {
+  .inspection-mount { transition: transform 220ms ease-out; }
+  .inspection-window img { transform: scale(1.025); transition: transform 220ms ease-out; }
+  .inspection-stage[data-tracking] .inspection-mount { transform: rotateX(var(--pitch)) rotateY(var(--yaw)); }
+  .inspection-stage[data-tracking] img { transform: scale(1.025) translateX(var(--shift)); }
+  .inspection-stage[data-tracking] .inspection-window::after { background: linear-gradient(105deg, transparent, color-mix(in srgb, var(--color-paper) 13%, transparent) var(--glint), transparent); }
+}

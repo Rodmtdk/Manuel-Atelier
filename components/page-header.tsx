@@ -1,5 +1,6 @@
 import Link from "next/link"
 import Image from "next/image"
+import { InspectionFrame } from './inspection-frame'
 import { cn } from "@/lib/utils"
 
 interface PageHeaderProps {
@@ -26,9 +27,9 @@ export function PageHeader({ title, subtitle, badge, backgroundImage }: PageHead
           {subtitle && <p className="mt-4 max-w-xl text-pretty text-base leading-relaxed text-muted-foreground">{subtitle}</p>}
         </div>
         {backgroundImage && (
-          <div className="guide-photo relative overflow-hidden rounded-md bg-secondary text-secondary-foreground">
+          <InspectionFrame className="guide-photo">
             <Image src={backgroundImage} alt="" fill sizes="(max-width: 767px) 100vw, (max-width: 1152px) 38vw, 420px" priority className="object-cover" />
-          </div>
+          </InspectionFrame>
         )}
       </div>
     </header>
